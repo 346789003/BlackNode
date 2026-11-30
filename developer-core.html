@@ -54,6 +54,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}#core-co
   </div>
 </section>
 <section class="panel">
+  <h2>System Diagnostics</h2>
+  <p class="muted">Pemeriksaan koneksi dan status akun secara langsung.</p>
+  <div class="grid">
+    <div class="tile"><b>Firebase Auth</b><span id="diag-auth" class="warn">MEMERIKSA…</span></div>
+    <div class="tile"><b>Realtime Database</b><span id="diag-db" class="warn">BELUM DICEK</span></div>
+    <div class="tile"><b>Developer UID</b><span id="diag-uid" class="warn">BELUM DICEK</span></div>
+  </div>
+  <p id="diag-time" class="muted">Pemeriksaan belum dijalankan.</p>
+  <button id="diag-run" type="button">Jalankan Diagnostics</button>
+  <span id="diag-result" class="muted" aria-live="polite"></span>
+</section>
+<section class="panel">
+  <h2>Developer Notes</h2>
+  <p class="muted">Catatan pribadi Developer. Tersimpan otomatis di browser/perangkat ini, bukan di server.</p>
+  <textarea id="dev-notes" rows="7" maxlength="5000" placeholder="Tulis ide update, daftar bug, atau rencana BlackNode…" style="width:100%;padding:12px;border-radius:10px;background:#020805;color:var(--text);border:1px solid var(--line);font:inherit;resize:vertical"></textarea>
+  <p id="notes-status" class="muted" aria-live="polite">Catatan belum dimuat.</p>
+  <button id="notes-export" type="button">Export Notes (.txt)</button>
+  <button id="notes-clear" type="button">Hapus Catatan</button>
+</section>
+<section class="panel">
   <h2>Perlindungan yang diterapkan</h2>
   <p>✓ Halaman Core terpisah dari game utama.</p>
   <p>✓ Tidak ada Developer Code atau kredensial di file ini.</p>
@@ -120,6 +140,45 @@ async function startCore(){
   });
  }catch(e){lock('Gagal menghubungkan Firebase.',e.message||'Coba muat ulang halaman.');}
 }
+
+// Developer utilities: diagnostics are read-only; notes remain local to this browser.
+const notesEl=document.getElementById('dev-notes');
+const notesStatus=document.getElementById('notes-status');
+const NOTES_KEY='blacknode_developer_notes_v1';
+try{notesEl.value=localStorage.getItem(NOTES_KEY)||'';notesStatus.textContent='Catatan dimuat dari penyimpanan lokal.';}
+catch(e){notesStatus.textContent='Penyimpanan lokal tidak tersedia di browser ini.';}
+notesEl.addEventListener('input',()=>{
+ try{localStorage.setItem(NOTES_KEY,notesEl.value);notesStatus.textContent='Tersimpan otomatis · '+new Date().toLocaleString('id-ID');}
+ catch(e){notesStatus.textContent='Gagal menyimpan. Penyimpanan browser mungkin penuh/nonaktif.';}
+});
+document.getElementById('notes-export').addEventListener('click',()=>{
+ const blob=new Blob([notesEl.value],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='BlackNode-Developer-Notes.txt';a.click();URL.revokeObjectURL(url);
+ notesStatus.textContent='File catatan disiapkan untuk diunduh.';
+});
+document.getElementById('notes-clear').addEventListener('click',()=>{
+ if(!confirm('Hapus semua catatan Developer di browser ini?'))return;
+ notesEl.value='';
+ try{localStorage.removeItem(NOTES_KEY);notesStatus.textContent='Catatan lokal dihapus.';}
+ catch(e){notesStatus.textContent='Tidak dapat menghapus penyimpanan lokal.';}
+});
+async function runDiagnostics(){
+ const authEl=document.getElementById('diag-auth'),dbEl=document.getElementById('diag-db'),uidEl=document.getElementById('diag-uid');
+ const out=document.getElementById('diag-result'),time=document.getElementById('diag-time');
+ out.textContent='Memeriksa…';authEl.textContent='MEMERIKSA…';dbEl.textContent='MEMERIKSA…';uidEl.textContent='MEMERIKSA…';
+ try{
+  const user=firebase.auth().currentUser;
+  if(!user){authEl.textContent='BELUM LOGIN';dbEl.textContent='TIDAK DICEK';uidEl.textContent='TIDAK DICEK';out.textContent='Login ke BlackNode terlebih dahulu.';return;}
+  authEl.textContent='LOGIN AKTIF';
+  const snap=await firebase.database().ref('developerUIDs/'+user.uid).once('value');
+  if(snap.val()===true){dbEl.textContent='TERHUBUNG';uidEl.textContent='TERVERIFIKASI';out.textContent='Semua pemeriksaan berhasil.';}
+  else{dbEl.textContent='TERHUBUNG';uidEl.textContent='BELUM TERVERIFIKASI';out.textContent='Firebase terhubung, tetapi akun tidak terdaftar sebagai Developer.';}
+ }catch(e){dbEl.textContent='GAGAL';uidEl.textContent='TIDAK DIKETAHUI';out.textContent='Pemeriksaan gagal: '+(e.message||'koneksi ditolak');}
+ time.textContent='Pemeriksaan terakhir: '+new Date().toLocaleString('id-ID');
+}
+document.getElementById('diag-run').addEventListener('click',runDiagnostics);
+
 document.getElementById('refresh').addEventListener('click',()=>location.reload());
 const scripts=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'];
 function loadScript(i){
