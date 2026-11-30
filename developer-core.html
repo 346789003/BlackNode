@@ -20,28 +20,36 @@ p{margin:7px 0}.muted{color:var(--muted)}.status{display:inline-flex;align-items
 button,a.btn{display:inline-block;border:1px solid #1c6b47;background:#0b2a1c;color:var(--text);padding:10px 14px;border-radius:10px;text-decoration:none;font:inherit;margin:5px 5px 0 0;cursor:pointer}
 button:hover,a.btn:hover{background:var(--green);color:#001a0d}
 code{color:var(--green);overflow-wrap:anywhere}.notice{border-left:4px solid var(--yellow);padding:10px 12px;background:#241d08;border-radius:7px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}#core-content{display:none}#gate{display:block}.hidden{display:none!important}
 </style>
 </head>
 <body>
 <header><div class="brand">BLACKNODE <span style="color:#ff2bd6">/</span> CORE</div><div class="sub">CC DEVELOPER · DEVELOPER SECURITY CONSOLE</div></header>
 <main>
+<section id="gate" class="panel">
+  <span class="status"><i class="dot"></i> VERIFIKASI DIPERLUKAN</span>
+  <h1>Developer Core terkunci</h1>
+  <p id="gate-status" class="warn">Memeriksa akun BlackNode…</p>
+  <p class="muted" id="gate-detail">Panel hanya terbuka untuk akun yang tercantum di developerUIDs Firebase.</p>
+  <a class="btn" href="./">Buka BlackNode / Login</a>
+</section>
+<div id="core-content">
 <section class="panel">
-  <span class="status"><i class="dot"></i> OFFLINE · LOCAL PREVIEW</span>
+  <span class="status"><i class="dot"></i> VERIFIED DEVELOPER · ACTIVE</span>
   <h1>Developer Core</h1>
-  <p class="muted">Panel Developer lokal untuk menguji badge di BlackNode. Tidak memakai Firebase, password, token, atau kode rahasia.</p>
+  <p class="muted">Akses panel diberikan otomatis setelah akun terverifikasi melalui Firebase.</p>
   <a class="btn" href="./">← Kembali ke BlackNode</a>
 </section>
 <section class="panel">
   <h2>Status akun BlackNode</h2>
-  <p id="account-status" class="warn">Memuat status lokal…</p>
-  <p id="account-detail" class="muted">Status preview hanya berlaku di perangkat/browser ini.</p><button id="toggle" type="button">AKTIFKAN DEVELOPER PREVIEW</button>
+  <p id="account-status" class="good">VERIFIED DEVELOPER</p>
+  <p id="account-detail" class="muted">Akun ini terverifikasi oleh daftar Developer BlackNode.</p>
   <a class="btn" href="./">Kembali ke BlackNode</a>
   <hr style="border-color:#175238;margin:16px 0">
   <h2>Security status</h2>
   <div class="grid">
     <div class="tile"><b>Frontend HTML</b><span class="warn">PUBLIK</span><p class="muted">Kode yang dikirim ke browser dapat dilihat dan dianalisis. Obfuscation hanya memperlambat pembacaan.</p></div>
-    <div class="tile"><b>Developer verification</b><span class="warn">LOCAL PREVIEW</span><p class="muted">Badge hanya tersimpan di browser ini dan bukan verifikasi online.</p></div>
+    <div class="tile"><b>Developer verification</b><span class="good">FIREBASE VERIFIED</span><p class="muted">Status akses dibaca dari developerUIDs Firebase.</p></div>
     <div class="tile"><b>Secret storage</b><span class="good">TIDAK ADA SECRET DI HALAMAN INI</span><p class="muted">Jangan pernah menaruh Developer Code, API secret, atau token di HTML/JavaScript publik.</p></div>
   </div>
 </section>
@@ -61,35 +69,55 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     <li>Untuk verifikasi online nanti, diperlukan backend tepercaya.</li>
     <li>Data preview disimpan di localStorage browser ini.</li>
   </ol>
-  <div class="notice"><b>Catatan:</b> Ini hanya badge visual lokal. Siapa pun dapat memodifikasi localStorage di browsernya sendiri, jadi tidak aman untuk otorisasi atau fitur admin online.</div>
+  <div class="notice"><b>Catatan:</b> Tampilan panel dibuka berdasarkan status verifikasi Firebase. Aksi sensitif tetap harus divalidasi oleh backend tepercaya.</div>
 </section>
 <section class="panel">
   <h2>Informasi proyek</h2>
   <p>Repository: <code>346789003/BlackNode</code></p>
   <p>Firebase project: <code>blacknode-f3630</code></p>
-  <p class="muted">Build: Developer Core Preview · CC DEVELOPER</p>
-  <button id="refresh" type="button">Periksa halaman</button><span id="result" class="muted" aria-live="polite"></span>
+  <p class="muted">Build: Verified Developer Core · CC DEVELOPER</p>
+  <button id="refresh" type="button">Periksa status</button><span id="result" class="muted" aria-live="polite"></span>
 </section>
+</div>
 </main>
 <footer>BLACKNODE · CC DEVELOPER · Security first</footer>
 <script>
-const KEY="blacknode_local_developer_preview_v1";
-const enabled=()=>localStorage.getItem(KEY)==='1';
-const status=document.getElementById('account-status');
-const detail=document.getElementById('account-detail');
-function paint(){
- const on=enabled();
- status.textContent=on?'LOCAL DEVELOPER PREVIEW: AKTIF':'LOCAL DEVELOPER PREVIEW: NONAKTIF';
- status.className=on?'good':'warn';
- detail.textContent=on?'Badge preview akan muncul pada profil dan daftar pemain di perangkat/browser ini.':'Aktifkan preview untuk menguji tampilan badge di perangkat/browser ini.';
- document.getElementById('toggle').textContent=on?'MATIKAN DEVELOPER PREVIEW':'AKTIFKAN DEVELOPER PREVIEW';
+const gate=document.getElementById('gate');
+const core=document.getElementById('core-content');
+const gateStatus=document.getElementById('gate-status');
+const gateDetail=document.getElementById('gate-detail');
+function lock(message,detail){
+ core.style.display='none';gate.style.display='block';
+ gateStatus.textContent=message;gateDetail.textContent=detail||'Panel hanya terbuka untuk akun Developer yang terverifikasi.';
 }
-document.getElementById('toggle').addEventListener('click',()=>{
- try{localStorage.setItem(KEY,enabled()?'0':'1');paint();}
- catch(e){status.textContent='Penyimpanan lokal tidak tersedia';status.className='bad';}
-});
-document.getElementById('refresh').addEventListener('click',paint);
-paint();
+function unlock(){
+ gate.style.display='none';core.style.display='block';
+}
+async function startCore(){
+ try{
+  const c=window.BN_FIREBASE;
+  if(!c||!c.apiKey||!c.databaseURL)throw new Error('Konfigurasi Firebase tidak ditemukan.');
+  if(!window.firebase)throw new Error('SDK Firebase belum termuat.');
+  if(!firebase.apps.length)firebase.initializeApp(c);
+  const auth=firebase.auth(),db=firebase.database();
+  auth.onAuthStateChanged(async user=>{
+   if(!user){lock('Kamu belum login.','Login ke BlackNode dengan akun yang ingin diverifikasi, lalu buka kembali Developer Core.');return;}
+   lock('Memeriksa verifikasi Developer…','Sedang mencocokkan UID akun dengan developerUIDs Firebase.');
+   try{
+    const snap=await db.ref('developerUIDs/'+user.uid).once('value');
+    if(snap.val()===true){unlock();}
+    else{lock('Akun belum terverifikasi.','UID akun ini belum terdaftar sebagai Developer. Panel tetap terkunci.');}
+   }catch(e){lock('Tidak dapat memeriksa verifikasi.','Periksa koneksi internet dan Firebase Rules. Detail: '+(e.message||'akses ditolak'));}
+  });
+ }catch(e){lock('Gagal menghubungkan Firebase.',e.message||'Coba muat ulang halaman.');}
+}
+document.getElementById('refresh').addEventListener('click',()=>location.reload());
+const scripts=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'];
+function loadScript(i){
+ if(i>=scripts.length){startCore();return;}
+ const el=document.createElement('script');el.src=scripts[i];el.onload=()=>loadScript(i+1);el.onerror=()=>lock('SDK Firebase gagal dimuat.','Periksa koneksi internet, lalu muat ulang halaman.');document.head.appendChild(el);
+}
+loadScript(0);
 </script>
 </body>
 </html>
