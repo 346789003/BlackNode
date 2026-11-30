@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06120c">
+<title>BLACKNODE · Developer Core</title>
+<style>
+:root{color-scheme:dark;--bg:#050d09;--panel:#081a12;--line:#175238;--green:#00ff9c;--text:#d9ffea;--muted:#83a995;--yellow:#ffd84d;--red:#ff6666}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#0b2b1b,#050d09 60%);color:var(--text);font:15px/1.55 system-ui, sans-serif;min-height:100vh}
+header{padding:22px max(16px,calc((100% - 920px)/2));border-bottom:1px solid var(--line);background:#06120ce8}
+.brand{color:var(--green);font-weight:900;letter-spacing:3px;font-size:22px}.sub{color:var(--muted);font-size:12px;letter-spacing:2px}
+main{max-width:920px;margin:auto;padding:18px 14px 48px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 8px 30px #0005}
+h1{font-size:25px;margin:5px 0;color:var(--green)}h2{font-size:16px;color:var(--green);margin:0 0 8px}
+p{margin:7px 0}.muted{color:var(--muted)}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #6b5520;color:var(--yellow);border-radius:30px;padding:4px 10px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.tile{background:#06140d;border:1px solid var(--line);border-radius:12px;padding:12px}.tile b{display:block;margin-bottom:5px}
+.good{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}
+button,a.btn{display:inline-block;border:1px solid #1c6b47;background:#0b2a1c;color:var(--text);padding:10px 14px;border-radius:10px;text-decoration:none;font:inherit;margin:5px 5px 0 0;cursor:pointer}
+button:hover,a.btn:hover{background:var(--green);color:#001a0d}
+code{color:var(--green);overflow-wrap:anywhere}.notice{border-left:4px solid var(--yellow);padding:10px 12px;background:#241d08;border-radius:7px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="brand">BLACKNODE <span style="color:#ff2bd6">/</span> CORE</div><div class="sub">CC DEVELOPER · DEVELOPER SECURITY CONSOLE</div></header>
+<main>
+<section class="panel">
+  <span class="status"><i class="dot"></i> PREVIEW · BACKEND BELUM AKTIF</span>
+  <h1>Developer Core</h1>
+  <p class="muted">Pusat informasi keamanan untuk proyek BlackNode. Halaman ini tidak menyimpan Developer Code, password, token, atau kunci rahasia.</p>
+  <a class="btn" href="./">← Kembali ke BlackNode</a>
+</section>
+<section class="panel">
+  <h2>Security status</h2>
+  <div class="grid">
+    <div class="tile"><b>Frontend HTML</b><span class="warn">PUBLIK</span><p class="muted">Kode yang dikirim ke browser dapat dilihat dan dianalisis. Obfuscation hanya memperlambat pembacaan.</p></div>
+    <div class="tile"><b>Developer verification</b><span class="warn">BELUM AKTIF</span><p class="muted">Verifikasi server-side belum aktif. Jangan anggap tombol atau tampilan badge sebagai bukti hak Developer.</p></div>
+    <div class="tile"><b>Secret storage</b><span class="good">TIDAK ADA SECRET DI HALAMAN INI</span><p class="muted">Jangan pernah menaruh Developer Code, API secret, atau token di HTML/JavaScript publik.</p></div>
+    <div class="tile"><b>Redeem backend</b><span class="warn">MENUNGGU DEPLOYMENT</span><p class="muted">Pembuatan dan penukaran kode membutuhkan fungsi backend yang aktif.</p></div>
+  </div>
+</section>
+<section class="panel">
+  <h2>Perlindungan yang diterapkan</h2>
+  <p>✓ Halaman Core terpisah dari game utama.</p>
+  <p>✓ Tidak ada Developer Code atau kredensial di file ini.</p>
+  <p>✓ Halaman ini tidak memberikan hak akses Developer hanya karena seseorang membukanya.</p>
+  <p>✓ Status backend ditampilkan apa adanya, bukan dibuat seolah-olah sudah aman.</p>
+</section>
+<section class="panel">
+  <h2>Langkah keamanan berikutnya</h2>
+  <ol>
+    <li>Aktifkan verifikasi identitas di server sebelum memberi hak Developer.</li>
+    <li>Periksa setiap aksi istimewa di backend, bukan hanya di JavaScript browser.</li>
+    <li>Batasi aturan database agar pengguna hanya dapat mengubah data miliknya.</li>
+    <li>Simpan rahasia hanya di layanan penyimpanan rahasia server-side.</li>
+    <li>Jangan pernah membagikan password, token, atau kode klaim melalui chat atau screenshot.</li>
+  </ol>
+  <div class="notice"><b>Catatan penting:</b> Project Firebase saat ini memakai paket Spark. Secret Manager dan deployment fungsi yang memerlukan Blaze belum dapat digunakan. Jangan upgrade atau menambahkan metode pembayaran tanpa izin orang tua/wali.</div>
+</section>
+<section class="panel">
+  <h2>Informasi proyek</h2>
+  <p>Repository: <code>346789003/BlackNode</code></p>
+  <p>Firebase project: <code>blacknode-f3630</code></p>
+  <p class="muted">Build: Developer Core Preview · CC DEVELOPER</p>
+  <button id="refresh" type="button">Periksa halaman</button><span id="result" class="muted" aria-live="polite"></span>
+</section>
+</main>
+<footer>BLACKNODE · CC DEVELOPER · Security first</footer>
+<script>
+document.getElementById('refresh').addEventListener('click',function(){document.getElementById('result').textContent=' Halaman aktif. Tidak ada secret yang dimuat di halaman ini.';});
+</script>
+</body>
+</html>
