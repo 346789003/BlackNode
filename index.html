@@ -591,4 +591,45 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
     ['case_solver','Penyelidik','', !!(S.caseFile&&S.caseFile.stage>=5),180]
   ]}
 })();
-</script></body></html>
+
+<script id="BLACKNODE_CITY_INTERIORS_25">
+(()=>{
+  const rooms=[
+    {name:'Neon Plaza',emoji:'🌆',intro:'Alun-alun pusat kota dengan layar hologram dan kios informasi.',places:[['Papan Kota','Baca pengumuman dan temukan kabar terbaru.'],['Kafe Pixel','Tempat istirahat dan ngobrol dengan NPC.'],['Kios Suvenir','Beli aksesori khas pusat kota.']],npc:'Mira — pemandu kota',task:'Bantu Mira menyusun tiga kata sandi teka-teki kota: NEON • PIXEL • NODE.',reward:120,item:'Plaza Badge',price:140},
+    {name:'Archive Quarter',emoji:'📚',intro:'Kawasan perpustakaan, museum, dan ruang koleksi digital.',places:[['Perpustakaan','Baca catatan cerita dan lore BlackNode.'],['Museum Node','Lihat koleksi sejarah kota.'],['Toko Buku','Beli katalog dan tema arsip.']],npc:'Arka — pustakawan',task:'Temukan urutan arsip: AWAL • JEJAK • MASA DEPAN.',reward:150,item:'Archive Notebook',price:190},
+    {name:'Server Gardens',emoji:'🌐',intro:'Taman teknologi dengan kolam cahaya dan pusat energi virtual.',places:[['Taman Cahaya','Jelajahi instalasi cahaya interaktif.'],['Pusat Teknisi','Bantu teknisi mengatur sistem pendingin virtual.'],['Tech Supply','Beli perlengkapan kosmetik bertema teknologi.']],npc:'Tavi — teknisi taman',task:'Pilih urutan pendinginan: CEK • ATUR • UJI.',reward:170,item:'Garden Drone Skin',price:260},
+    {name:'Market Row',emoji:'🛍️',intro:'Jalan pertokoan ramai yang menjual item avatar dan dekorasi.',places:[['Neon Boutique','Lihat koleksi pakaian avatar.'],['Gadget Corner','Cari aksesori digital.'],['Food Court','Kunjungi kios makanan virtual.']],npc:'Reno — pedagang',task:'Reno meminta kamu menyebut tiga kategori barang: AVATAR • SKIN • DEKORASI.',reward:140,item:'Market Tote',price:220},
+    {name:'Skyline Lab',emoji:'🧪',intro:'Laboratorium riset dengan ruang eksperimen dan observatorium kota.',places:[['Ruang Riset','Baca hasil eksperimen simulasi.'],['Observatorium','Lihat panorama Cyber City.'],['Lab Store','Beli item kolektor bertema sains.']],npc:'Dr. Sena — peneliti',task:'Selesaikan urutan eksperimen: HIPOTESIS • UJI • HASIL.',reward:190,item:'Holo Goggles',price:320},
+    {name:'Signal Harbor',emoji:'📡',intro:'Dermaga sinyal tempat kapal data dan jalur komunikasi bertemu.',places:[['Dermaga Utama','Lihat kapal data yang datang.'],['Menara Sinyal','Baca status jaringan kota fiktif.'],['Harbor Shop','Beli dekorasi bertema pelabuhan.']],npc:'Nara — navigator',task:'Susun rute: PLAZA • GARDENS • HARBOR.',reward:180,item:'Harbor Beacon',price:290}
+  ];
+  const extras=[
+    ['Plaza Badge','Lencana neon untuk profil',140,'🏙️'],
+    ['Archive Notebook','Buku koleksi arsip',190,'📓'],
+    ['Garden Drone Skin','Tampilan drone taman',260,'🛸'],
+    ['Market Tote','Tas avatar edisi pasar',220,'👜'],
+    ['Holo Goggles','Kacamata holografik',320,'🥽'],
+    ['Harbor Beacon','Dekorasi suar pelabuhan',290,'🔆']
+  ];
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  S.city=S.city||{visited:[],jobs:[],last:0};
+  S.city.rooms=S.city.rooms||[];
+  S.city.tasks=S.city.tasks||[];
+  S.city.current=Number.isInteger(S.city.current)?S.city.current:-1;
+  function world(){
+    const i=S.city.current, visited=S.city.visited||[];
+    if(i>=0&&i<rooms.length){
+      const d=rooms[i],item=extras[i],done=S.city.tasks.includes(i),owned=(S.inv||[]).includes(item[0]);
+      return '<div class="row"><button data-a="bncityback">← Kembali ke peta</button><span class="m">DISTRIK '+(i+1)+'/6</span></div><h3>'+d.emoji+' '+d.name+'</h3><div class="card"><b>Selamat datang!</b><p>'+d.intro+'</p><div class="tiles"><div class="tile"><b>'+S.money+'₿</b>Saldo BN</div><div class="tile"><b>'+(done?'✔ Selesai':'Belum')+'</b>Misi distrik</div><div class="tile"><b>'+(owned?'✔':'—')+'</b>Barang distrik</div></div></div><h3>📍 TEMPAT YANG BISA DIMASUKI</h3>'+d.places.map((p,n)=>'<div class="card"><b>🚪 '+p[0]+'</b><p>'+p[1]+'</p><button data-a="bnplace" data-v="'+i+':'+n+'">Masuk tempat</button></div>').join('')+'<h3>🧑‍💼 NPC & MISI LOKAL</h3><div class="card"><b>'+d.npc+'</b><p>'+d.task+'</p><span class="m">Hadiah: '+d.reward+'₿ + 45 XP</span><br>'+(done?'<span class="o">✔ Misi distrik selesai</span>':'<button data-a="bncitytask" data-v="'+i+'">Kerjakan misi</button>')+'</div><h3>🛒 TOKO DISTRIK</h3><div class="card"><b>'+item[3]+' '+item[0]+'</b><p>'+item[1]+'</p><span class="m">Harga '+item[2]+'₿</span><br>'+(owned?'<span class="o">✔ Sudah dimiliki</span>':'<button data-a="bncitybuy" data-v="'+i+'">Beli barang</button>')+'</div>';
+    }
+    return '<h3>🌆 CYBER CITY — PETA KOTA</h3><div class="card">Pilih distrik untuk masuk. Di dalam distrik kamu bisa masuk ke beberapa tempat, bertemu NPC, menyelesaikan misi, dan membeli barang. Progres tersimpan di perangkat.</div><div class="tiles"><div class="tile"><b>'+visited.length+'/6</b>Distrik ditemukan</div><div class="tile"><b>'+S.city.tasks.length+'/6</b>Misi distrik</div><div class="tile"><b>'+S.money+'₿</b>Saldo BN</div></div>'+rooms.map((d,n)=>'<div class="card"><b>'+d.emoji+' '+d.name+'</b><p>'+d.intro+'</p><span class="m">'+(visited.includes(n)?'Ditemukan':'Belum dijelajahi')+' • '+d.places.length+' tempat • '+(S.city.tasks.includes(n)?'Misi selesai':'Misi tersedia')+'</span><br><button data-a="bncityenter" data-v="'+n+'">🚪 Masuk distrik</button></div>').join('');
+  }
+  RN.world=world;
+  Object.assign(AC,{
+    bncityenter:v=>{const i=+v;if(!rooms[i])return;S.city.current=i;if(!S.city.visited.includes(i))S.city.visited.push(i);toast('Memasuki '+rooms[i].name);go('world')},
+    bncityback:()=>{S.city.current=-1;go('world')},
+    bnplace:v=>{const a=String(v).split(':').map(Number),d=rooms[a[0]],p=d&&d.places[a[1]];if(!p)return;toast('Kamu masuk: '+p[0]+' — '+p[1]);},
+    bncitytask:v=>{const i=+v,d=rooms[i];if(!d||S.city.tasks.includes(i)||!(S.city.visited||[]).includes(i))return;S.city.tasks.push(i);S.money+=d.reward;gainXP(45);S.rep+=3;toast('Misi selesai! +'+d.reward+' BN, +45 XP, +3 REP');go('world')},
+    bncitybuy:v=>{const i=+v,item=extras[i];if(!item||!(S.city.visited||[]).includes(i))return;if(S.inv.includes(item[0]))return toast('Barang sudah dimiliki');if(S.money<item[2])return toast('Saldo BN tidak cukup');S.money-=item[2];S.inv.push(item[0]);toast('Berhasil membeli '+item[0]);go('world')}
+  });
+})();
+</script></script></body></html>
