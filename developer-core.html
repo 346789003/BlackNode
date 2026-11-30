@@ -74,6 +74,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}#core-co
   <button id="notes-clear" type="button">Hapus Catatan</button>
 </section>
 <section class="panel">
+  <h2>Player Inspector · Pencarian Pemain</h2>
+  <p class="muted">Cari profil menggunakan Player ID (PID). Hanya menampilkan data profil dasar.</p>
+  <div class="grid"><div><label for="player-pid">Player ID</label><input id="player-pid" maxlength="24" placeholder="Contoh: BN-XXXXXXXX" style="width:100%;padding:10px;border-radius:8px;background:#020805;color:var(--text);border:1px solid var(--line)"></div></div>
+  <button id="player-search" type="button">Cari Pemain</button>
+  <div id="player-result" class="tile" aria-live="polite">Belum ada pencarian.</div>
+</section>
+<section class="panel">
+  <h2>Bug Scanner · Pemeriksaan Profil & Firebase</h2>
+  <p class="muted">Memeriksa koneksi, verifikasi Developer, pemetaan PID, dan kelengkapan profil akunmu. Pemeriksaan ini tidak mengubah data.</p>
+  <button id="bug-scan" type="button">Jalankan Bug Scan</button>
+  <div id="bug-results" class="tile" aria-live="polite">Scanner belum dijalankan.</div>
+</section>
+<section class="panel">
+  <h2>Economy Manager · Terkunci</h2>
+  <p class="warn">Penambahan saldo dan transfer antar-pemain belum diaktifkan.</p>
+  <p class="muted">Saldo game saat ini tersimpan di save lokal perangkat, bukan sebagai saldo server di profil Firebase. Mengubahnya dari panel tidak akan mengubah saldo pemain lain secara sah. Fitur ini baru aman setelah sistem saldo online dan validasi server dibuat.</p>
+</section>
+<section class="panel">
+  <h2>Admin Activity Log</h2>
+  <p class="muted">Mencatat pencarian pemain dan hasil pemeriksaan di browser ini.</p>
+  <div id="admin-log" class="tile">Belum ada aktivitas.</div>
+  <button id="admin-log-clear" type="button">Hapus Log Lokal</button>
+</section>
+<section class="panel">
   <h2>Perlindungan yang diterapkan</h2>
   <p>✓ Halaman Core terpisah dari game utama.</p>
   <p>✓ Tidak ada Developer Code atau kredensial di file ini.</p>
@@ -141,6 +165,69 @@ async function startCore(){
  }catch(e){lock('Gagal menghubungkan Firebase.',e.message||'Coba muat ulang halaman.');}
 }
 
+// Read-only Admin Control Center tools. No client-side balance mutation.
+const ADMIN_LOG_KEY='blacknode_admin_log_v1';
+function adminLog(message){
+ try{
+  const old=JSON.parse(localStorage.getItem(ADMIN_LOG_KEY)||'[]');
+  old.unshift({t:new Date().toLocaleString('id-ID'),m:String(message).slice(0,180)});
+  localStorage.setItem(ADMIN_LOG_KEY,JSON.stringify(old.slice(0,30)));
+  renderAdminLog();
+ }catch(e){}
+}
+function renderAdminLog(){
+ const el=document.getElementById('admin-log');if(!el)return;
+ try{
+  const rows=JSON.parse(localStorage.getItem(ADMIN_LOG_KEY)||'[]');
+  el.innerHTML=rows.length?rows.map(x=>'<div style="padding:5px 0;border-bottom:1px solid #175238"><b>'+String(x.t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b><br>'+String(x.m).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>').join(''):'Belum ada aktivitas.';
+ }catch(e){el.textContent='Log lokal tidak dapat dibaca.';}
+}
+document.getElementById('admin-log-clear').addEventListener('click',()=>{
+ if(!confirm('Hapus log aktivitas lokal?'))return;
+ localStorage.removeItem(ADMIN_LOG_KEY);renderAdminLog();
+});
+renderAdminLog();
+document.getElementById('player-search').addEventListener('click',async()=>{
+ const out=document.getElementById('player-result'),raw=document.getElementById('player-pid').value.trim().toUpperCase();
+ if(!/^BN-[A-Z0-9]{8}$/.test(raw)){out.textContent='Format PID tidak valid. Gunakan PID lengkap, contoh BN-XXXXXXXX.';return;}
+ out.textContent='Mencari pemain…';
+ try{
+  const db=firebase.database(),map=await db.ref('pids/'+raw).once('value'),uid=map.val();
+  if(typeof uid!=='string'||!uid){out.textContent='Pemain tidak ditemukan.';adminLog('Pencarian PID '+raw+': tidak ditemukan');return;}
+  const snap=await db.ref('players/'+uid).once('value'),p=snap.val();
+  if(!p){out.textContent='PID ditemukan, tetapi profil pemain tidak tersedia.';adminLog('PID '+raw+': profil tidak tersedia');return;}
+  const safe=v=>String(v??'-').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  out.innerHTML='<b>'+safe(p.name)+'</b><br>PID: '+safe(p.pid)+'<br>Level: '+safe(p.lv)+'<br>REP: '+safe(p.rep)+'<br>Reboot: '+safe(p.rb);
+  adminLog('Berhasil mencari pemain '+raw+' ('+String(p.name||'tanpa nama')+')');
+ }catch(e){out.textContent='Pencarian gagal: '+(e.message||'akses database ditolak');adminLog('Pencarian PID '+raw+' gagal');}
+});
+document.getElementById('bug-scan').addEventListener('click',async()=>{
+ const out=document.getElementById('bug-results');out.textContent='Memindai…';
+ const lines=[];let passed=0,failed=0;
+ const check=(name,ok,detail)=>{if(ok)passed++;else failed++;lines.push('<div style="padding:5px 0;border-bottom:1px solid #175238"><b class="'+(ok?'good':'bad')+'">'+(ok?'PASS':'CHECK')+' · '+name+'</b><br>'+String(detail).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>')};
+ try{
+  const user=firebase.auth().currentUser;
+  check('Firebase Auth',!!user,user?'Akun login aktif.':'Tidak ada sesi login.');
+  if(user){
+   const [dev,prof,pidMap]=await Promise.all([
+    firebase.database().ref('developerUIDs/'+user.uid).once('value'),
+    firebase.database().ref('players/'+user.uid).once('value'),
+    firebase.database().ref('players/'+user.uid+'/pid').once('value')
+   ]);
+   check('Developer verification',dev.val()===true,dev.val()===true?'UID terverifikasi.':'UID tidak terbaca sebagai true.');
+   const p=prof.val()||{};
+   const missing=['name','pid','lv','rep','rb','bio','created'].filter(k=>p[k]===undefined||p[k]===null);
+   check('Player profile schema',missing.length===0,missing.length?'Field hilang: '+missing.join(', '):'Field profil wajib tersedia.');
+   check('PID mapping',!!pidMap.val()&&pidMap.val()===p.pid,pidMap.val()===p.pid?'PID cocok dengan profil.':'PID mapping tidak cocok atau kosong.');
+  }else{
+   check('Database profile',false,'Login dahulu untuk memeriksa profil.');
+   check('Developer verification',false,'Login dahulu untuk memeriksa verifikasi.');
+   check('PID mapping',false,'Login dahulu untuk memeriksa PID.');
+  }
+ }catch(e){check('Firebase read',false,e.message||'Pembacaan database gagal.');}
+ out.innerHTML='<b>Hasil: '+passed+' PASS · '+failed+' CHECK</b><br>'+lines.join('');
+ adminLog('Bug Scan selesai: '+passed+' PASS, '+failed+' CHECK');
+});
 // Developer utilities: diagnostics are read-only; notes remain local to this browser.
 const notesEl=document.getElementById('dev-notes');
 const notesStatus=document.getElementById('notes-status');
