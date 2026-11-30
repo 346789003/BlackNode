@@ -525,6 +525,7 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
 (()=>{
   const esc2=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   S.city=S.city||{visited:[],jobs:[],last:0};S.inv=S.inv||[];S.ach=S.ach||[];S.faction=S.faction||'';S.season=S.season||{claimed:[]};
+  const seasonRewards=[['100₿',100],['Neon Avatar',0],['150₿',150],['Violet Frame',0],['300₿',300],['Season Champion Badge',0]];
   const districts=[
     ['Neon Plaza','🌆','Pusat kota, papan iklan holografik, dan terminal publik.','Temukan pesan misterius di layar kota.'],
     ['Archive Quarter','📚','Distrik arsip dengan perpustakaan data fiktif.','Susun tiga petunjuk dari arsip yang tercecer.'],
@@ -566,7 +567,7 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
   }
   function season(){
     const xp=Math.max(0,S.lv*100+S.xp),tier=Math.min(5,Math.floor(xp/500));
-    const rewards=[['100₿',100],['Neon Avatar',0],['150₿',150],['Violet Frame',0],['300₿',300],['Season Champion Badge',0]];
+    const rewards=seasonRewards;
     return '<h3>🎫 SEASON ZERO</h3><div class="card">Season pertama BlackNode. Progres tier dihitung dari level dan XP yang sudah kamu kumpulkan. Hadiah gratis, tidak ada pembelian uang nyata.</div><div class="tiles"><div class="tile"><b>'+tier+'/5</b>Tier</div><div class="tile"><b>'+xp+'</b>Season XP</div><div class="tile"><b>'+S.season.claimed.length+'</b>Hadiah diklaim</div></div>'+rewards.map((r,i)=>'<div class="card"><b>Tier '+(i+1)+' — '+r[0]+'</b><br>'+(S.season.claimed.includes(i)?'<span class="o">✔ Diklaim</span>':tier>=i+1?'<button data-a="bnseason" data-v="'+i+'">Klaim hadiah</button>':'<span class="m">Butuh tier '+(i+1)+'</span>')+'</div>').join('');
   }
   NAV.push(['world','🌆','Kota'],['ach','🏆','Prestasi'],['faction','🛡','Faksi'],['market','🛒','Market'],['season','🎫','Season']);
@@ -577,7 +578,7 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
     bnach:v=>{const a=achievementsList().find(x=>x[0]===v);if(!a||S.ach.includes(v)||!a[3])return;S.ach.push(v);S.money+=a[4];toast('Achievement terbuka: '+a[1]+' +'+a[4]+'₿');go('ach')},
     bnfaction:v=>{if(!factions.some(f=>f[0]===v))return;S.faction=v;toast('Kamu bergabung dengan '+v);go('faction')},
     bngoods:v=>{const g=goods[+v];if(!g||S.inv.includes(g[0]))return;if(S.money<g[2])return toast('Saldo BN tidak cukup');S.money-=g[2];S.inv.push(g[0]);toast(g[0]+' berhasil dibeli');go('market')},
-    bnseason:v=>{const i=+v,xp=Math.max(0,S.lv*100+S.xp),tier=Math.min(5,Math.floor(xp/500)),r=rewards[i];if(!r||i>=tier+1||S.season.claimed.includes(i))return;S.season.claimed.push(i);if(r[1])S.money+=r[1];else S.inv.push(r[0]);toast('Hadiah season diklaim: '+r[0]);go('season')}
+    bnseason:v=>{const i=+v,xp=Math.max(0,S.lv*100+S.xp),tier=Math.min(5,Math.floor(xp/500)),r=seasonRewards[i];if(!r||i>=tier+1||S.season.claimed.includes(i))return;S.season.claimed.push(i);if(r[1])S.money+=r[1];else S.inv.push(r[0]);toast('Hadiah season diklaim: '+r[0]);go('season')}
   });
   function achievementsList(){return [
     ['first_login','Pendatang Baru','', (S.city.visited||[]).length>=1,80],
