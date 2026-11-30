@@ -629,7 +629,7 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
   }
   RN.world=world;
   Object.assign(AC,{
-    bncityenter:v=>{const i=+v;if(!rooms[i])return;S.city.current=i;if(!S.city.visited.includes(i))S.city.visited.push(i);toast('Memasuki '+rooms[i].name);go('world')},
+    bncityenter:v=>{const i=+v;if(!rooms[i])return;S.city.current=i;S.city.place=-1;if(!S.city.visited.includes(i))S.city.visited.push(i);toast('Memasuki '+rooms[i].name);go('world')},
     bncityback:()=>{S.city.current=-1;S.city.place=-1;go('world')},
     bnplaceback:()=>{S.city.place=-1;go('world')},
     bnplace:v=>{const a=String(v).split(':').map(Number),d=rooms[a[0]],p=d&&d.places[a[1]];if(!p)return;S.city.current=a[0];S.city.place=a[1];toast('Memasuki '+p[0]);go('world')},
