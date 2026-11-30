@@ -78,3 +78,55 @@ exports.setDeveloperAnnouncement = onCall(async (request) => {
   });
   return { ok: true };
 });
+
+
+// Redeem codes: server-generated, limited-use, and one redemption per player.
+const redeemReward = 100;
+exports.createRedeemCode = onCall(async (request) => {
+  requireDeveloper(request);
+  const code = "BN-" + crypto.randomBytes(6).toString("hex").toUpperCase();
+  const key = crypto.createHash("sha256").update(code).digest("hex");
+  const now = Date.now();
+  await db.ref("redeemCodes/" + key).set({
+    reward: redeemReward,
+    maxUses: 100,
+    uses: 0,
+    createdAt: now,
+    expiresAt: now + 30 * 24 * 60 * 60 * 1000,
+    createdBy: request.auth.uid,
+    redeemedBy: {}
+  });
+  return { ok: true, code, reward: redeemReward, maxUses: 100, expiresAt: now + 30 * 24 * 60 * 60 * 1000 };
+});
+
+exports.redeemCode = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Login terlebih dahulu.");
+  const code = String(request.data && request.data.code || "").trim().toUpperCase();
+  if (!/^BN-[A-F0-9]{12}$/.test(code)) throw new HttpsError("invalid-argument", "Format kode tidak valid.");
+  const uid = request.auth.uid;
+  const key = crypto.createHash("sha256").update(code).digest("hex");
+  const ref = db.ref("redeemCodes/" + key);
+  let reward = 0;
+  const result = await ref.transaction((entry) => {
+    if (!entry || Date.now() > Number(entry.expiresAt || 0) ||
+        Number(entry.uses || 0) >= Number(entry.maxUses || 0) ||
+        (entry.redeemedBy && entry.redeemedBy[uid])) return;
+    reward = Math.max(0, Math.min(100000, Number(entry.reward || 0)));
+    entry.uses = Number(entry.uses || 0) + 1;
+    entry.redeemedBy = entry.redeemedBy || {};
+    entry.redeemedBy[uid] = Date.now();
+    return entry;
+  }, undefined, false);
+  if (!result.committed || reward <= 0) {
+    throw new HttpsError("failed-precondition", "Kode tidak valid, kedaluwarsa, habis, atau sudah kamu gunakan.");
+  }
+  const playerRef = db.ref("players/" + uid);
+  try {
+    await playerRef.child("redeemCredits").transaction((current) => Math.max(0, Number(current || 0)) + reward);
+  } catch (error) {
+    await ref.child("redeemedBy/" + uid).remove();
+    await ref.child("uses").transaction((n) => Math.max(0, Number(n || 1) - 1));
+    throw new HttpsError("internal", "Hadiah gagal disimpan. Coba lagi.");
+  }
+  return { ok: true, reward, message: "Redeem berhasil! +" + reward + " Black Credits." };
+});
