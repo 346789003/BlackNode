@@ -638,4 +638,34 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
     bncitybuy:v=>{const i=+v,item=extras[i];if(!item||!(S.city.visited||[]).includes(i))return;if(S.inv.includes(item[0]))return toast('Barang sudah dimiliki');if(S.money<item[2])return toast('Saldo BN tidak cukup');S.money-=item[2];S.inv.push(item[0]);toast('Berhasil membeli '+item[0]);go('world')}
   });
 })();
-</script></script></body></html>
+</script></script>
+<script id="BLACKNODE_PLAYER_GUIDE_26">
+(()=>{
+  const oldDash=RN.dash;
+  const labels={dash:'Dashboard',term:'Terminal',tgt:'Target',mis:'Misi',shop:'Toko',hq:'Markas',kic:'KicauH',prof:'Profil',set:'Pengaturan',code:'Kode Save',man:'Info & Bantuan',cat:'Katalog',net:'Online',world:'Cyber City',ach:'Prestasi',faction:'Faksi',market:'Market',season:'Season'};
+  const descriptions={dash:'Ringkasan akun dan petunjuk langkah berikutnya.',term:'Tempat menjalankan perintah simulasi.',tgt:'Daftar target fiktif yang bisa dipilih.',mis:'Objektif, status, dan hadiah misi utama.',shop:'Upgrade perangkat utama.',hq:'Tingkatkan markas dan kapasitas.',kic:'Feed komunitas dan postingan.',prof:'Statistik dan identitas pemain.',set:'Atur nama, suara, musik, dan tutorial.',code:'Simpan atau pulihkan progres dengan kode save.',man:'Keterangan perintah dan bantuan.',cat:'Katalog fitur dan item.',net:'Fitur jaringan/online.',world:'Masuk distrik, lokasi, toko, dan misi kota.',ach:'Kumpulan pencapaian.',faction:'Pilih organisasi dalam game.',market:'Beli kosmetik dan lihat inventory.',season:'Progres dan hadiah season.'};
+  const steps=[
+    ['1','Kenali permainan','Pahami tujuan dan aturan. Semua target serta perintah terminal hanya simulasi di dalam BlackNode.','guide','Buka panduan'],
+    ['2','Ikuti tutorial','Latihan mengenal scan, connect, firewall, decrypt, download, trace, dan disconnect.','sim','Mulai tutorial'],
+    ['3','Pilih target mudah','Buka Target dan mulai dari target level rendah. Perhatikan level serta informasi target.','tgt','Buka Target'],
+    ['4','Pelajari Terminal','Gunakan Terminal untuk menjalankan perintah game. Jika lupa fungsi perintah, buka Info & Bantuan.','term','Buka Terminal'],
+    ['5','Selesaikan misi','Pantau daftar Misi untuk melihat target, objektif, dan hadiah yang perlu diraih.','mis','Buka Misi'],
+    ['6','Upgrade perlengkapan','Pakai hadiah untuk meningkatkan perangkat dan markas agar progres lebih lancar.','shop','Buka Toko'],
+    ['7','Jelajahi fitur tambahan','Setelah paham gameplay utama, lanjutkan ke Cyber City, KicauH, Faksi, Market, dan Season.','world','Jelajahi Cyber City']
+  ];
+  function guide(){
+    const completed=Math.min(7,(S.tut?1:0)+Math.min(4,S.done.length)+(S.lv>=3?1:0)+(S.city?.visited?.length?1:0));
+    return '<h3>🧭 PANDUAN PEMAIN BLACKNODE</h3><div class="card"><b>Baru mulai? Ikuti urutan ini.</b><p>Jangan buru-buru membuka semua menu. Selesaikan gameplay utama terlebih dahulu, lalu jelajahi fitur tambahan.</p><div class="tiles"><div class="tile"><b>'+completed+'/7</b>Progres awal*</div><div class="tile"><b>'+S.done.length+'/'+T.length+'</b>Target selesai</div><div class="tile"><b>Lv '+S.lv+'</b>Level kamu</div></div><button data-a="sim">▶ Mulai tutorial interaktif</button> <button data-a="nav" data-v="dash">Dashboard</button><p class="m">*Indikator panduan sederhana berdasarkan progres akun.</p></div><h3>ALUR BERMAIN</h3>'+steps.map((x,i)=>'<div class="card"><div class="row"><b>'+x[0]+'. '+x[1]+'</b><span class="m">'+(i<5?'GAMEPLAY UTAMA':'FITUR TAMBAHAN')+'</span></div><p>'+x[2]+'</p><button data-a="'+(x[3]==='sim'?'sim':'nav')+'" data-v="'+x[3]+'">'+x[4]+'</button></div>').join('')+'<h3>PETA MENU</h3>'+Object.entries(labels).map(([k,v])=>'<div class="row" style="padding:6px 2px;border-bottom:1px solid var(--l)"><b style="min-width:112px">'+v+'</b><span class="m">'+descriptions[k]+'</span></div>').join('')+'<div class="card"><b>⚠️ Catatan keamanan</b><p>BLACKNODE adalah game simulasi fiktif. Tidak ada sistem atau perangkat sungguhan yang diakses.</p><p>Kalau bingung, kembali ke Dashboard lalu pilih Panduan.</p></div>';
+  }
+  RN.guide=guide;
+  NAV.unshift(['guide','🧭','Panduan']);
+  RN.dash=()=>{
+    const base=oldDash();
+    const next=S.done.length<T.length?T[S.done.length]:null;
+    const nextText=next?'Target selanjutnya: '+next.n+'. Buka menu Target untuk melihat detailnya.':'Semua target utama selesai. Kamu bisa lanjut ke Cyber City dan fitur tambahan.';
+    const panel='<div class="card" style="border:1px solid var(--p)"><h3>🧭 MULAI BERMAIN DI SINI</h3><p>Ikuti alur yang disarankan agar tidak bingung dengan banyaknya fitur.</p><p><b>'+nextText+'</b></p><div class="row"><button data-a="nav" data-v="guide">Buka Panduan Pemain</button><button data-a="sim">▶ Tutorial Interaktif</button></div></div>';
+    return base.replace('<h3>DASHBOARD — ',panel+'<h3>DASHBOARD — ');
+  };
+  go('dash');
+})();
+</script></body></html>
