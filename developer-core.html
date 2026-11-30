@@ -68,7 +68,36 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </section>
 </main>
 <footer>BLACKNODE · CC DEVELOPER · Security first</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
+const cfg={apiKey:'AIzaSyDrOcP4tlJiGi3XN6zCvsEzkqD9TYcL28w',authDomain:'blacknode-f3630.firebaseapp.com',projectId:'blacknode-f3630',appId:'1:61036867413:web:fb0d1fa52802cd6bbe49dc'};
+const statusEl=document.getElementById('account-status');
+const detailEl=document.getElementById('account-detail');
+try{
+  if(!firebase.apps.length)firebase.initializeApp(cfg);
+  firebase.auth().onAuthStateChanged(async user=>{
+    if(!user){
+      statusEl.textContent='Belum login';
+      statusEl.className='warn';
+      detailEl.textContent='Buka BlackNode, login seperti biasa, lalu kembali ke halaman Core.';
+      return;
+    }
+    statusEl.textContent='Login terdeteksi';
+    statusEl.className='good';
+    try{
+      const token=await user.getIdTokenResult();
+      const verified=token.claims.developer===true;
+      detailEl.textContent=verified?'Token sesi menyatakan Developer Verified.':'Akun terdeteksi, tetapi belum memiliki klaim Developer dari server.';
+    }catch(e){
+      detailEl.textContent='Sesi login terdeteksi, tetapi status klaim belum dapat diperiksa.';
+    }
+  });
+}catch(e){
+  statusEl.textContent='Pemeriksaan login tidak tersedia';
+  statusEl.className='bad';
+  detailEl.textContent='Coba buka kembali halaman setelah login di BlackNode.';
+}
 document.getElementById('refresh').addEventListener('click',function(){document.getElementById('result').textContent=' Halaman aktif. Tidak ada secret yang dimuat di halaman ini.';});
 </script>
 </body>
