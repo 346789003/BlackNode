@@ -7,7 +7,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getDatabase } = require("firebase-admin/database");
 
-initializeApp();
+initializeApp({ databaseURL: "https://blacknode-f3630-default-rtdb.asia-southeast1.firebasedatabase.app" });
 
 const developerClaimCode = defineSecret("DEVELOPER_CLAIM_CODE");
 const db = getDatabase();
