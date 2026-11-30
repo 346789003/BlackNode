@@ -638,8 +638,7 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
     bncitybuy:v=>{const i=+v,item=extras[i];if(!item||!(S.city.visited||[]).includes(i))return;if(S.inv.includes(item[0]))return toast('Barang sudah dimiliki');if(S.money<item[2])return toast('Saldo BN tidak cukup');S.money-=item[2];S.inv.push(item[0]);toast('Berhasil membeli '+item[0]);go('world')}
   });
 })();
-</script></script>
-<script id="BLACKNODE_PLAYER_GUIDE_26">
+
 (()=>{
   const oldDash=RN.dash;
   const labels={dash:'Dashboard',term:'Terminal',tgt:'Target',mis:'Misi',shop:'Toko',hq:'Markas',kic:'KicauH',prof:'Profil',set:'Pengaturan',code:'Kode Save',man:'Info & Bantuan',cat:'Katalog',net:'Online',world:'Cyber City',ach:'Prestasi',faction:'Faksi',market:'Market',season:'Season'};
