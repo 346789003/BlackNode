@@ -27,23 +27,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <header><div class="brand">BLACKNODE <span style="color:#ff2bd6">/</span> CORE</div><div class="sub">CC DEVELOPER · DEVELOPER SECURITY CONSOLE</div></header>
 <main>
 <section class="panel">
-  <span class="status"><i class="dot"></i> PREVIEW · BACKEND BELUM AKTIF</span>
+  <span class="status"><i class="dot"></i> OFFLINE · LOCAL PREVIEW</span>
   <h1>Developer Core</h1>
-  <p class="muted">Pusat informasi keamanan untuk proyek BlackNode. Halaman ini tidak menyimpan Developer Code, password, token, atau kunci rahasia.</p>
+  <p class="muted">Panel Developer lokal untuk menguji badge di BlackNode. Tidak memakai Firebase, password, token, atau kode rahasia.</p>
   <a class="btn" href="./">← Kembali ke BlackNode</a>
 </section>
 <section class="panel">
   <h2>Status akun BlackNode</h2>
-  <p id="account-status" class="warn">Memeriksa sesi login…</p>
-  <p id="account-detail" class="muted">Core membaca status sesi Firebase yang sama. Tidak meminta password di halaman ini.</p>
-  <a class="btn" href="./">Login / buka akun BlackNode</a>
+  <p id="account-status" class="warn">Memuat status lokal…</p>
+  <p id="account-detail" class="muted">Status preview hanya berlaku di perangkat/browser ini.</p><button id="toggle" type="button">AKTIFKAN DEVELOPER PREVIEW</button>
+  <a class="btn" href="./">Kembali ke BlackNode</a>
   <hr style="border-color:#175238;margin:16px 0">
   <h2>Security status</h2>
   <div class="grid">
     <div class="tile"><b>Frontend HTML</b><span class="warn">PUBLIK</span><p class="muted">Kode yang dikirim ke browser dapat dilihat dan dianalisis. Obfuscation hanya memperlambat pembacaan.</p></div>
-    <div class="tile"><b>Developer verification</b><span class="warn">BELUM AKTIF</span><p class="muted">Verifikasi server-side belum aktif. Jangan anggap tombol atau tampilan badge sebagai bukti hak Developer.</p></div>
+    <div class="tile"><b>Developer verification</b><span class="warn">LOCAL PREVIEW</span><p class="muted">Badge hanya tersimpan di browser ini dan bukan verifikasi online.</p></div>
     <div class="tile"><b>Secret storage</b><span class="good">TIDAK ADA SECRET DI HALAMAN INI</span><p class="muted">Jangan pernah menaruh Developer Code, API secret, atau token di HTML/JavaScript publik.</p></div>
-    <div class="tile"><b>Redeem backend</b><span class="warn">MENUNGGU DEPLOYMENT</span><p class="muted">Pembuatan dan penukaran kode membutuhkan fungsi backend yang aktif.</p></div>
+    <div class="tile"><b>Redeem backend</b><span class="warn">OFFLINE</span><p class="muted">Fitur Developer online belum diaktifkan.</p></div>
   </div>
 </section>
 <section class="panel">
@@ -54,15 +54,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   <p>✓ Status backend ditampilkan apa adanya, bukan dibuat seolah-olah sudah aman.</p>
 </section>
 <section class="panel">
-  <h2>Langkah keamanan berikutnya</h2>
+  <h2>Batasan mode offline</h2>
   <ol>
-    <li>Aktifkan verifikasi identitas di server sebelum memberi hak Developer.</li>
-    <li>Periksa setiap aksi istimewa di backend, bukan hanya di JavaScript browser.</li>
-    <li>Batasi aturan database agar pengguna hanya dapat mengubah data miliknya.</li>
-    <li>Simpan rahasia hanya di layanan penyimpanan rahasia server-side.</li>
-    <li>Jangan pernah membagikan password, token, atau kode klaim melalui chat atau screenshot.</li>
+    <li>Badge ini hanya terlihat di browser yang mengaktifkannya.</li>
+    <li>Pemain lain tidak otomatis melihat badge ini.</li>
+    <li>Jangan gunakan preview lokal untuk memberi hak istimewa online.</li>
+    <li>Untuk verifikasi online nanti, diperlukan backend tepercaya.</li>
+    <li>Data preview disimpan di localStorage browser ini.</li>
   </ol>
-  <div class="notice"><b>Catatan penting:</b> Project Firebase saat ini memakai paket Spark. Secret Manager dan deployment fungsi yang memerlukan Blaze belum dapat digunakan. Jangan upgrade atau menambahkan metode pembayaran tanpa izin orang tua/wali.</div>
+  <div class="notice"><b>Catatan:</b> Ini hanya badge visual lokal. Siapa pun dapat memodifikasi localStorage di browsernya sendiri, jadi tidak aman untuk otorisasi atau fitur admin online.</div>
 </section>
 <section class="panel">
   <h2>Informasi proyek</h2>
@@ -73,37 +73,24 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </section>
 </main>
 <footer>BLACKNODE · CC DEVELOPER · Security first</footer>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-const cfg={apiKey:'AIzaSyDrOcP4tlJiGi3XN6zCvsEzkqD9TYcL28w',authDomain:'blacknode-f3630.firebaseapp.com',projectId:'blacknode-f3630',appId:'1:61036867413:web:fb0d1fa52802cd6bbe49dc'};
-const statusEl=document.getElementById('account-status');
-const detailEl=document.getElementById('account-detail');
-try{
-  if(!firebase.apps.length)firebase.initializeApp(cfg);
-  firebase.auth().onAuthStateChanged(async user=>{
-    if(!user){
-      statusEl.textContent='Belum login';
-      statusEl.className='warn';
-      detailEl.textContent='Buka BlackNode, login seperti biasa, lalu kembali ke halaman Core.';
-      return;
-    }
-    statusEl.textContent='Login terdeteksi';
-    statusEl.className='good';
-    try{
-      const token=await user.getIdTokenResult();
-      const verified=token.claims.developer===true;
-      detailEl.textContent=verified?'Token sesi menyatakan Developer Verified.':'Akun terdeteksi, tetapi belum memiliki klaim Developer dari server.';
-    }catch(e){
-      detailEl.textContent='Sesi login terdeteksi, tetapi status klaim belum dapat diperiksa.';
-    }
-  });
-}catch(e){
-  statusEl.textContent='Pemeriksaan login tidak tersedia';
-  statusEl.className='bad';
-  detailEl.textContent='Coba buka kembali halaman setelah login di BlackNode.';
+const KEY="blacknode_local_developer_preview_v1";
+const enabled=()=>localStorage.getItem(KEY)==='1';
+const status=document.getElementById('account-status');
+const detail=document.getElementById('account-detail');
+function paint(){
+ const on=enabled();
+ status.textContent=on?'LOCAL DEVELOPER PREVIEW: AKTIF':'LOCAL DEVELOPER PREVIEW: NONAKTIF';
+ status.className=on?'good':'warn';
+ detail.textContent=on?'Badge preview akan muncul pada profil dan daftar pemain di perangkat/browser ini.':'Aktifkan preview untuk menguji tampilan badge di perangkat/browser ini.';
+ document.getElementById('toggle').textContent=on?'MATIKAN DEVELOPER PREVIEW':'AKTIFKAN DEVELOPER PREVIEW';
 }
-document.getElementById('refresh').addEventListener('click',function(){document.getElementById('result').textContent=' Halaman aktif. Tidak ada secret yang dimuat di halaman ini.';});
+document.getElementById('toggle').addEventListener('click',()=>{
+ try{localStorage.setItem(KEY,enabled()?'0':'1');paint();}
+ catch(e){status.textContent='Penyimpanan lokal tidak tersedia';status.className='bad';}
+});
+document.getElementById('refresh').addEventListener('click',paint);
+paint();
 </script>
 </body>
 </html>
