@@ -209,16 +209,20 @@ document.getElementById('bug-scan').addEventListener('click',async()=>{
   const user=firebase.auth().currentUser;
   check('Firebase Auth',!!user,user?'Akun login aktif.':'Tidak ada sesi login.');
   if(user){
-   const [dev,prof,pidMap]=await Promise.all([
+   const [dev,prof]=await Promise.all([
     firebase.database().ref('developerUIDs/'+user.uid).once('value'),
-    firebase.database().ref('players/'+user.uid).once('value'),
-    firebase.database().ref('players/'+user.uid+'/pid').once('value')
+    firebase.database().ref('players/'+user.uid).once('value')
    ]);
    check('Developer verification',dev.val()===true,dev.val()===true?'UID terverifikasi.':'UID tidak terbaca sebagai true.');
    const p=prof.val()||{};
    const missing=['name','pid','lv','rep','rb','bio','created'].filter(k=>p[k]===undefined||p[k]===null);
    check('Player profile schema',missing.length===0,missing.length?'Field hilang: '+missing.join(', '):'Field profil wajib tersedia.');
-   check('PID mapping',!!pidMap.val()&&pidMap.val()===p.pid,pidMap.val()===p.pid?'PID cocok dengan profil.':'PID mapping tidak cocok atau kosong.');
+   let pidOK=false;
+   if(typeof p.pid==='string'&&/^BN-[A-Z0-9]{8}$/.test(p.pid)){
+    const mapping=await firebase.database().ref('pids/'+p.pid).once('value');
+    pidOK=mapping.val()===user.uid;
+   }
+   check('PID mapping',pidOK,pidOK?'Index PID mengarah ke UID akun ini.':'Index PID tidak cocok atau tidak dapat dibaca.');
   }else{
    check('Database profile',false,'Login dahulu untuk memeriksa profil.');
    check('Developer verification',false,'Login dahulu untuk memeriksa verifikasi.');
