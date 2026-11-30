@@ -614,11 +614,15 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
   S.city=S.city||{visited:[],jobs:[],last:0};
   S.city.rooms=S.city.rooms||[];
   S.city.tasks=S.city.tasks||[];
-  S.city.current=Number.isInteger(S.city.current)?S.city.current:-1;
+  S.city.current=Number.isInteger(S.city.current)?S.city.current:-1;S.city.place=Number.isInteger(S.city.place)?S.city.place:-1;
   function world(){
     const i=S.city.current, visited=S.city.visited||[];
     if(i>=0&&i<rooms.length){
       const d=rooms[i],item=extras[i],done=S.city.tasks.includes(i),owned=(S.inv||[]).includes(item[0]);
+      if(S.city.place>=0&&d.places[S.city.place]){
+        const p=d.places[S.city.place];
+        return '<div class="row"><button data-a="bnplaceback">← Kembali ke distrik</button><span class="m">'+d.name+'</span></div><h3>🚪 '+p[0]+'</h3><div class="card"><b>Kamu sedang berada di '+p[0]+'.</b><p>'+p[1]+'</p><p>Area ini adalah bagian dari '+d.name+'. Kamu bisa menjelajahi lokasi ini, membaca informasi, dan kembali ke jalan utama distrik.</p><div class="tiles"><div class="tile"><b>'+S.money+'₿</b>Saldo</div><div class="tile"><b>'+d.places.length+'</b>Lokasi distrik</div></div><button data-a="bnplaceaction" data-v="'+i+':'+S.city.place+'">🔎 Jelajahi lokasi</button></div><div class="card"><b>Info lokasi</b><p>'+d.npc+' biasanya berada di sekitar area ini.</p><span class="m">Coba kunjungi lokasi lain atau kembali untuk melihat toko dan misi distrik.</span></div>';
+      }
       return '<div class="row"><button data-a="bncityback">← Kembali ke peta</button><span class="m">DISTRIK '+(i+1)+'/6</span></div><h3>'+d.emoji+' '+d.name+'</h3><div class="card"><b>Selamat datang!</b><p>'+d.intro+'</p><div class="tiles"><div class="tile"><b>'+S.money+'₿</b>Saldo BN</div><div class="tile"><b>'+(done?'✔ Selesai':'Belum')+'</b>Misi distrik</div><div class="tile"><b>'+(owned?'✔':'—')+'</b>Barang distrik</div></div></div><h3>📍 TEMPAT YANG BISA DIMASUKI</h3>'+d.places.map((p,n)=>'<div class="card"><b>🚪 '+p[0]+'</b><p>'+p[1]+'</p><button data-a="bnplace" data-v="'+i+':'+n+'">Masuk tempat</button></div>').join('')+'<h3>🧑‍💼 NPC & MISI LOKAL</h3><div class="card"><b>'+d.npc+'</b><p>'+d.task+'</p><span class="m">Hadiah: '+d.reward+'₿ + 45 XP</span><br>'+(done?'<span class="o">✔ Misi distrik selesai</span>':'<button data-a="bncitytask" data-v="'+i+'">Kerjakan misi</button>')+'</div><h3>🛒 TOKO DISTRIK</h3><div class="card"><b>'+item[3]+' '+item[0]+'</b><p>'+item[1]+'</p><span class="m">Harga '+item[2]+'₿</span><br>'+(owned?'<span class="o">✔ Sudah dimiliki</span>':'<button data-a="bncitybuy" data-v="'+i+'">Beli barang</button>')+'</div>';
     }
     return '<h3>🌆 CYBER CITY — PETA KOTA</h3><div class="card">Pilih distrik untuk masuk. Di dalam distrik kamu bisa masuk ke beberapa tempat, bertemu NPC, menyelesaikan misi, dan membeli barang. Progres tersimpan di perangkat.</div><div class="tiles"><div class="tile"><b>'+visited.length+'/6</b>Distrik ditemukan</div><div class="tile"><b>'+S.city.tasks.length+'/6</b>Misi distrik</div><div class="tile"><b>'+S.money+'₿</b>Saldo BN</div></div>'+rooms.map((d,n)=>'<div class="card"><b>'+d.emoji+' '+d.name+'</b><p>'+d.intro+'</p><span class="m">'+(visited.includes(n)?'Ditemukan':'Belum dijelajahi')+' • '+d.places.length+' tempat • '+(S.city.tasks.includes(n)?'Misi selesai':'Misi tersedia')+'</span><br><button data-a="bncityenter" data-v="'+n+'">🚪 Masuk distrik</button></div>').join('');
@@ -626,8 +630,10 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
   RN.world=world;
   Object.assign(AC,{
     bncityenter:v=>{const i=+v;if(!rooms[i])return;S.city.current=i;if(!S.city.visited.includes(i))S.city.visited.push(i);toast('Memasuki '+rooms[i].name);go('world')},
-    bncityback:()=>{S.city.current=-1;go('world')},
-    bnplace:v=>{const a=String(v).split(':').map(Number),d=rooms[a[0]],p=d&&d.places[a[1]];if(!p)return;toast('Kamu masuk: '+p[0]+' — '+p[1]);},
+    bncityback:()=>{S.city.current=-1;S.city.place=-1;go('world')},
+    bnplaceback:()=>{S.city.place=-1;go('world')},
+    bnplace:v=>{const a=String(v).split(':').map(Number),d=rooms[a[0]],p=d&&d.places[a[1]];if(!p)return;S.city.current=a[0];S.city.place=a[1];toast('Memasuki '+p[0]);go('world')},
+    bnplaceaction:v=>{const a=String(v).split(':').map(Number),d=rooms[a[0]],p=d&&d.places[a[1]];if(!p)return;toast('Kamu menjelajahi '+p[0]+'. '+p[1]);},
     bncitytask:v=>{const i=+v,d=rooms[i];if(!d||S.city.tasks.includes(i)||!(S.city.visited||[]).includes(i))return;S.city.tasks.push(i);S.money+=d.reward;gainXP(45);S.rep+=3;toast('Misi selesai! +'+d.reward+' BN, +45 XP, +3 REP');go('world')},
     bncitybuy:v=>{const i=+v,item=extras[i];if(!item||!(S.city.visited||[]).includes(i))return;if(S.inv.includes(item[0]))return toast('Barang sudah dimiliki');if(S.money<item[2])return toast('Saldo BN tidak cukup');S.money-=item[2];S.inv.push(item[0]);toast('Berhasil membeli '+item[0]);go('world')}
   });
