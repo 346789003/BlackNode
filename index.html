@@ -755,8 +755,33 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
   const leaves=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),mat(0x3d9b73));leaves.scale.set(.8,1.35,.8);leaves.position.set(3.75,.95,2.9);roomGroup.add(leaves);
   // Ceiling lamp.
   const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,.18,24),neon);lamp.position.set(0,4.72,0);roomGroup.add(lamp);glow(0,4.5,0,.13,0x9c69ff);
-  // Wall decorations from owned collection.
-  (S.room.decor||[]).forEach((i,n)=>{const x=-3.2+n*1.45;box(items[i][0],x,3.65,-4.24,.7,.55,.08,neon);});
+  // Dekorasi yang dibeli dibuat sebagai model 3D berbeda, bukan kotak poster generik.
+  (S.room.decor||[]).forEach((i,n)=>{
+   const x=-3.7+n*1.65;
+   if(i===0){
+    const shade=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,.2,24),neon);shade.position.set(x,4.35,-2.7);roomGroup.add(shade);
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),new THREE.MeshBasicMaterial({color:0xffe6a3}));bulb.position.set(x,4.16,-2.7);roomGroup.add(bulb);
+    const cord=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.35,8),trim);cord.position.set(x,4.62,-2.7);roomGroup.add(cord);
+    const light=new THREE.PointLight(0xffc875,12,5);light.position.set(x,4,-2.7);roomGroup.add(light);
+   }else if(i===1){
+    const frame=mat(0x161b39,.45,.35),panel=mat(0x101b38,.35,.25);
+    box('Bingkai Orbit',-4.82,2.9,-1.6,.09,1.15,1.05,frame);
+    box('Panel Orbit',-4.75,2.9,-1.6,.045,.98,.88,panel);
+    for(let k=0;k<3;k++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.18+k*.12,.018,8,36),mat([0x47d8ff,0xa77aff,0xff83c8][k],.3,.4,[0x47d8ff,0xa77aff,0xff83c8][k]));ring.position.set(-4.70,2.9,-1.6);ring.rotation.y=Math.PI/2;ring.rotation.x=k*.35;roomGroup.add(ring);}
+    const orb=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),mat(0xffd36a,.25,.2,0xffb52a));orb.position.set(-4.62,2.9,-1.6);roomGroup.add(orb);
+   }else if(i===2){
+    const pot=new THREE.Mesh(new THREE.CylinderGeometry(.19,.25,.32,16),mat(0x93634e));pot.position.set(4.05,.18,2.55);roomGroup.add(pot);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.55,8),mat(0x4e9d68));stem.position.set(4.05,.58,2.55);roomGroup.add(stem);
+    for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),mat(0x39c58a,.55,.05,0x125c3d));leaf.scale.set(1.5,.55,.7);leaf.position.set(4.05+Math.cos(k*1.25)*.22,.62+(k%2)*.15,2.55+Math.sin(k*1.25)*.22);roomGroup.add(leaf);}
+   }else if(i===3){
+    box('Mini Server',2.95,.85,1.0,.85,1.65,.72,dark);
+    for(let k=0;k<4;k++){box('Slot Server',2.95, .28+k*.36,.63,.58,.2,.035,mat(0x263b59));const led=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),mat(k%2?0x29e6d1:0x9c6bff,.3,.1,k%2?0x29e6d1:0x9c6bff));led.position.set(3.18,.28+k*.36,.59);roomGroup.add(led);}
+   }else if(i===4){
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,.16,20),dark);base.position.set(1.9,.08,1.65);roomGroup.add(base);
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.23,20,14),mat(0x493b82,.3,.25,0x6041ff));dome.position.set(1.9,.27,1.65);roomGroup.add(dome);
+    const beam=new THREE.Mesh(new THREE.ConeGeometry(.8,1.3,24,1,true),new THREE.MeshBasicMaterial({color:0x8267ff,transparent:true,opacity:.12,side:THREE.DoubleSide}));beam.position.set(1.9,1.0,1.65);roomGroup.add(beam);
+   }
+  });
   raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();resize();ready=true;
   const canvas=renderer.domElement;
   canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;downX=e.clientX;downY=e.clientY;canvas.setPointerCapture(e.pointerId);});
