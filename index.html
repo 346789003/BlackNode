@@ -778,7 +778,7 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
  function roompc(){destroy();go('term');toast('PC aktif — Terminal siap digunakan')}
  function roombed(){S.day=(S.day||1)+1;S.sus=Math.max(0,(S.sus||0)-10);save();toast('Istirahat selesai. Hari bertambah, TRACE berkurang 10%.');go('room')}
  function roomwardrobe(){S.room.outfit=(S.room.outfit+1)%outfits.length;save();toast('Outfit: '+outfits[S.room.outfit]);go('room')}
- function roomwindow(){S.room.cityView=!S.room.cityView;save();toast(S.room.cityView?'Pemandangan kota dipilih':'Pemandangan malam dipilih');go('room')}
+ function roomwindow(){S.room.cityView=!S.room.cityView;save();destroy();toast(S.room.cityView?'Pemandangan kota dipilih':'Pemandangan malam dipilih');go('room')}
  function roomdecor(v){const i=+v,x=items[i];if(!x||S.room.decor.includes(i))return;if(S.money<x[2])return toast('Saldo BN tidak cukup');S.money-=x[2];S.room.decor.push(i);save();destroy();toast(x[0]+' dibeli dan dipasang');go('room')}
  RN.room=room;NAV.unshift(['room','🛏️','My Room']);
  Object.assign(AC,{roompc,roombed,roomwardrobe,roomwindow,roomdecor});
