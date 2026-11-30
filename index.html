@@ -671,52 +671,119 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
   go('dash');
 })();
 </script><script id="BLACKNODE_MY_ROOM_3D">
-(()=>{
+(()=> {
  const items=[['Neon Lamp','💡',120],['Orbit Poster','🪐',180],['Plant Holo','🌿',220],['Mini Server','🖥️',350],['Star Projector','🌌',280]];
  const outfits=['Neon Hoodie','Cyber Jacket','Classic Black','Violet Tech'];
- S.room=Object.assign({yaw:-18,decor:[],outfit:0,cityView:false},S.room||{});
+ S.room=Object.assign({yaw:-.35,decor:[],outfit:0,cityView:false},S.room||{});
  const css=document.createElement('style');
- css.textContent=[
- '#v-room{padding-bottom:24px}',
- '.bn3d-viewport{position:relative;height:510px;max-height:72vh;min-height:390px;overflow:hidden;border:1px solid #7653a5;border-radius:18px;background:radial-gradient(ellipse at 50% 28%,#36566d 0,#152b42 32%,#080e1e 72%,#03050c);perspective:1100px;box-shadow:0 18px 45px #0009,inset 0 0 55px #8b5cf633;touch-action:pan-y;user-select:none}',
- '.bn3d-world{position:absolute;left:50%;top:51%;width:680px;height:430px;transform-style:preserve-3d;transform:translate(-50%,-50%) scale(.96) rotateX(-8deg) rotateY(var(--yaw,-18deg));transition:transform .08s linear}',
- '.bn3d-wall{position:absolute;inset:0;background:linear-gradient(145deg,#263b55 0,#111e35 48%,#15142d 100%);border:4px solid #526b89;box-shadow:inset 0 0 65px #7c3aed33,inset 0 -18px 35px #0008;transform:translateZ(-205px)}',
- '.bn3d-wall:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 58px,#4affc20c 59px 60px),repeating-linear-gradient(0deg,transparent 0 58px,#4affc20b 59px 60px)}',
- '.bn3d-floor{position:absolute;left:0;top:215px;width:680px;height:410px;transform-origin:top;transform:rotateX(90deg);background:repeating-linear-gradient(90deg,#252b43 0 84px,#39405b 85px 87px),repeating-linear-gradient(0deg,transparent 0 84px,#59617a 85px 87px);border:3px solid #53617c;box-shadow:inset 0 0 65px #000b}',
- '.bn3d-side{position:absolute;top:0;width:410px;height:410px;background:linear-gradient(120deg,#263d58,#10172d 75%);border:3px solid #526784;box-shadow:inset 0 0 55px #9d5cff22}.bn3d-left{left:0;transform-origin:left;transform:rotateY(90deg)}.bn3d-right{right:0;transform-origin:right;transform:rotateY(-90deg)}',
- '.bn-window{position:absolute;left:50%;top:52px;width:245px;height:150px;transform:translateX(-50%);border:12px solid #536b86;border-radius:5px;background:linear-gradient(180deg,#111638 0,#423d7e 42%,#e06a91 43%,#233f70 64%,#091b36 100%);box-shadow:0 0 32px #9a62ffcc,inset 0 0 35px #00eaff88}',
- '.bn-neon{position:absolute;left:50%;top:15px;transform:translateX(-50%);color:#e1d4ff;text-shadow:0 0 8px #a855f7,0 0 18px #a855f7,0 0 34px #8b5cf6;font:bold 25px monospace;letter-spacing:8px;white-space:nowrap}',
- '.bn-desk{position:absolute;left:50%;top:245px;width:330px;height:26px;transform:translateX(-50%) translateZ(85px);background:linear-gradient(180deg,#d3a879 0,#825b52 35%,#382d49 100%);border:3px solid #d4b3a1;border-radius:5px;box-shadow:0 14px 0 #25243b,0 0 30px #9b5cff55}',
- '.bn-monitor{position:absolute;left:50%;top:145px;width:170px;height:112px;transform:translateX(-50%) translateZ(92px);border:10px solid #1a2138;border-radius:10px;background:radial-gradient(circle at 50% 30%,#173e63,#050b1d 72%);box-shadow:0 0 28px #24e6d588,0 0 65px #8957ff55,inset 0 0 20px #00ffb355}.bn-monitor:before{content:"BLACKNODE // SYSTEM ONLINE";display:block;text-align:center;margin-top:43px;font:bold 10px monospace;color:#7affdc;text-shadow:0 0 8px #00ffc8}',
- '.bn-bed{position:absolute;left:5%;top:250px;width:175px;height:82px;transform:translateZ(45px);background:linear-gradient(145deg,#8a77bb,#394d78 65%,#202c4d);border:7px solid #9aabc8;border-radius:10px;box-shadow:0 16px 0 #1a2038,0 0 28px #8b5cf655}.bn-bed:after{content:"";position:absolute;inset:8px 5px 5px 55px;background:#654f8e}',
- '.bn-wardrobe{position:absolute;right:6%;top:115px;width:100px;height:180px;transform:translateZ(52px);background:linear-gradient(90deg,#4a3d62,#211c38 48%,#59416e);border:5px solid #9b7eb8;border-radius:5px;box-shadow:0 0 25px #a855f755,inset 0 0 20px #000}',
- '.bn-shelf{position:absolute;left:9%;top:78px;width:115px;height:8px;background:#8b6748;transform:translateZ(8px)}.bn-shelf:after{content:"📚 🪴";position:absolute;bottom:5px;left:10px;font-size:20px}',
- '.bn-chair{position:absolute;left:50%;top:295px;width:92px;height:76px;transform:translateX(-50%) translateZ(135px);background:linear-gradient(90deg,#342c59,#7d55a9,#292443);border:5px solid #b18be0;border-radius:20px 20px 10px 10px;box-shadow:0 0 25px #a855f766}.bn-pctower{position:absolute;left:calc(50% + 185px);top:210px;width:48px;height:95px;transform:translateZ(85px);border:4px solid #6b7797;border-radius:7px;background:linear-gradient(135deg,#1d2544,#080d1d);box-shadow:0 0 24px #00e5ff66}.bn-pctower:before{content:"";position:absolute;inset:12px 8px;background:linear-gradient(180deg,#00ffd5,#a855f7,#00ffd5);filter:blur(7px);opacity:.8}.bn-rug{position:absolute;left:50%;top:325px;width:340px;height:125px;transform:translateX(-50%) rotateX(90deg) translateZ(-80px);border-radius:50%;background:radial-gradient(ellipse,#7a4b9e99,#27385b 60%,transparent 72%);filter:blur(2px)}.bn-lightstrip{position:absolute;left:4%;top:6px;width:92%;height:5px;transform:translateZ(-198px);background:#a855f7;box-shadow:0 0 10px #a855f7,0 0 25px #a855f7}.bn-hot{position:absolute;z-index:3;border:1px solid #00ff9c;background:#061b18ef;color:#caffed;border-radius:7px;padding:6px 8px;font:11px monospace;box-shadow:0 0 10px #00ff9c44}.bn-pc{left:50%;top:57%;transform:translateX(-50%)}.bn-bedbtn{left:4%;top:72%}.bn-wardbtn{right:3%;top:47%}.bn-winbtn{left:50%;top:24%;transform:translateX(-50%)}',
- '.bn-hint{position:absolute;left:8px;bottom:8px;background:#020a08cc;padding:5px 8px;border-radius:6px;color:#b5d9cd;font-size:10px}.bn-wall-decor{position:absolute;left:50%;top:155px;transform:translateX(-50%);font-size:19px;white-space:nowrap;filter:drop-shadow(0 0 7px #a855ff)}.bn-item{display:inline-flex;align-items:center;gap:5px;margin:4px;padding:7px 9px;border:1px solid #245b48;border-radius:8px;background:#071611}',
- '@media(max-width:500px){.bn3d-viewport{height:430px;min-height:390px}.bn3d-world{transform:translate(-50%,-50%) scale(.66) rotateX(-8deg) rotateY(var(--yaw,-18deg))}.bn-hot{font-size:10px;padding:5px}}'
- ].join('\n');
+ css.textContent=`
+ #v-room{padding-bottom:24px}
+ .bn3d-viewport{position:relative;height:min(70vh,620px);min-height:390px;overflow:hidden;border:1px solid #7653a5;border-radius:16px;background:#070b19;box-shadow:0 15px 40px #0009;touch-action:none}
+ #bn3d-canvas{display:block;width:100%;height:100%;touch-action:none}
+ .bn3d-hud{position:absolute;left:9px;top:9px;padding:6px 9px;background:#050b19d9;border:1px solid #7754aa;border-radius:8px;color:#d8caff;font:11px monospace;pointer-events:none}
+ .bn3d-actions{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+ .bn3d-actions button{background:#10152beF;border-color:#8b5cf6;color:#e9ddff;padding:6px 9px;min-height:32px;font-size:11px}
+ .bn3d-store{display:inline-flex;align-items:center;gap:6px;margin:4px;padding:7px;border:1px solid #245b48;border-radius:8px;background:#071611}
+ @media(max-width:500px){.bn3d-viewport{height:58vh;min-height:370px}}
+ `;
  document.head.appendChild(css);
+ let scene,camera,renderer,raycaster,mouse,roomGroup,raf=0,drag=false,lastX=0,lastY=0,downX=0,downY=0,objects=[],ready=false;
+ const mat=(color,roughness=.75,metalness=.05,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.1:0});
+ function box(name,x,y,z,w,h,d,material,click){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.userData.action=click||'';mesh.userData.label=name;roomGroup.add(mesh);if(click)objects.push(mesh);return mesh;
+ }
+ function glow(x,y,z,r,color){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({color}));m.position.set(x,y,z);roomGroup.add(m);
+ }
+ function buildRoom(){
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x080d1c);scene.fog=new THREE.Fog(0x080d1c,12,27);
+  camera=new THREE.PerspectiveCamera(52,1,.1,80);camera.position.set(8,6.2,10);camera.lookAt(0,1.6,0);
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+  const host=document.getElementById('bn3d-viewport');const oldCanvas=document.getElementById('bn3d-canvas');if(oldCanvas)oldCanvas.remove();renderer.domElement.id='bn3d-canvas';host.prepend(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0x9dbbff,0x24152e,2.1));
+  const key=new THREE.PointLight(0x8d62ff,42,16);key.position.set(0,4.3,0);key.castShadow=true;scene.add(key);
+  const cyan=new THREE.PointLight(0x18e5d2,22,10);cyan.position.set(-3,2.4,-2);scene.add(cyan);
+  const pink=new THREE.PointLight(0xff45b8,18,9);pink.position.set(3,2.7,1);scene.add(pink);
+  roomGroup=new THREE.Group();scene.add(roomGroup);objects=[];
+  const wall=mat(0x202b48),side=mat(0x293552),floor=mat(0x33384f),trim=mat(0x9871c8,.4,.35),dark=mat(0x10172b),wood=mat(0x805d50),fabric=mat(0x5d568e),white=mat(0xb9c9df),screen=mat(0x063d4a,.25,.25,0x00cdb2),neon=mat(0x9b59ff,.3,.1,0x8a35ff);
+  // Lantai, empat dinding, dan plafon membentuk satu ruangan tertutup.
+  box('Lantai',0,-.12,0,10,.24,9,floor);
+  box('Dinding belakang',0,2.5,-4.5,10,5,.22,wall);
+  box('Dinding kiri',-5,2.5,0,.22,5,9,side);
+  box('Dinding kanan',5,2.5,0,.22,5,9,side);
+  box('Dinding depan',0,2.5,4.5,10,5,.22,wall);
+  box('Plafon',0,5.05,0,10,.18,9,dark);
+  // Bingkai dan panel jendela di dinding belakang.
+  box('Jendela panorama',0,3.05,-4.34,4.4,1.9,.08,mat(S.room.cityView?0x6c4d9a:0x182c57,.25,.2,0x173c82),'window');
+  for(let x of [-2.25,2.25])box('Bingkai jendela',x,3.05,-4.23,.12,2.1,.15,trim);
+  box('Palang jendela',0,3.05,-4.22,4.5,.1,.15,trim);box('Ambang jendela',0,2.08,-4.18,4.7,.14,.35,wood);
+  for(let x=-4.5;x<=4.5;x+=1.5)box('Panel dinding',x,2.5,-4.36,.035,4.6,.04,mat(0x536184));
+  // Neon signage.
+  box('Neon sign',0,4.25,-4.28,3.1,.08,.06,neon);
+  // Rug, bed frame, mattress, pillow, blanket.
+  const rug=new THREE.Mesh(new THREE.BoxGeometry(4.1,.035,2.7),mat(0x514078));rug.position.set(-1.3,.035,1.5);roomGroup.add(rug);
+  box('Rangka kasur',-3.15,.35,1.25,2.8,.55,3.3,dark,'bed');
+  box('Kasur',-3.15,.68,1.25,2.72,.22,3.2,fabric,'bed');
+  box('Bantal',-3.15,.84,-.05,1.2,.18,.75,white,'bed');
+  box('Selimut',-3.15,.83,1.55,2.55,.12,1.55,mat(0x343e73),'bed');
+  // Desk, legs, drawers, gaming monitor, keyboard, mouse and tower.
+  box('Meja',.15,1.45,-2.45,3.6,.16,1.25,wood,'pc');
+  for(const x of [-1.45,1.75])for(const z of [-2.9,-2.0])box('Kaki meja',x,.72,z,.13,1.4,.13,dark);
+  box('Laci meja',-1.15,1.12,-2.4,.65,.52,1.05,wood);
+  box('Monitor',.1,2.25,-2.9,1.8,1.25,.13,dark,'pc');
+  box('Layar menyala',.1,2.26,-2.81,1.58,1.02,.035,screen,'pc');
+  box('Stand monitor',.1,1.66,-2.88,.15,.45,.15,trim);
+  box('Keyboard',.05,1.56,-1.95,1.15,.06,.38,dark,'pc');
+  box('Mouse',.95,1.57,-1.95,.22,.08,.3,trim,'pc');
+  box('PC tower',2.15,.72,-2.35,.62,1.35,.85,dark,'pc');
+  box('Panel RGB PC',2.15,.78,-1.91,.42,.9,.035,neon,'pc');
+  // Gaming chair with seat, back, arms, and base.
+  box('Sandaran kursi',.2,1.25,-.55,.85,1.25,.35,fabric);
+  box('Dudukan kursi',.2,.68,-.05,1.05,.22,.9,dark);
+  for(const x of [-.32,.72])box('Sandaran tangan',x,.94,-.08,.12,.13,.7,trim);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.55,12),dark);pole.position.set(.2,.36,-.05);roomGroup.add(pole);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.12,5),dark);base.position.set(.2,.12,-.05);roomGroup.add(base);
+  // Wardrobe, doors and handles.
+  box('Lemari',4,1.55,-.15,1.35,3.1,1.2,wood,'wardrobe');
+  box('Pintu lemari',3.66,1.58,.47,.58,2.85,.05,mat(0x45334f),'wardrobe');
+  box('Pintu lemari',4.32,1.58,.47,.58,2.85,.05,mat(0x493953),'wardrobe');
+  box('Gagang lemari',3.95,1.6,.52,.045,.35,.05,trim);
+  // Shelves, books and indoor plant.
+  box('Rak dinding',-3.75,3.25,-4.1,1.6,.12,.5,wood);
+  for(let i=0;i<4;i++)box('Buku',-4.3+i*.27,3.48,-4.12,.18,.38,.22,mat([0x5e85a8,0x9b64a9,0x55a58c,0xc18a62][i]));
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.38,12),wood);pot.position.set(3.75,.25,2.9);roomGroup.add(pot);
+  const leaves=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),mat(0x3d9b73));leaves.scale.set(.8,1.35,.8);leaves.position.set(3.75,.95,2.9);roomGroup.add(leaves);
+  // Ceiling lamp.
+  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,.18,24),neon);lamp.position.set(0,4.72,0);roomGroup.add(lamp);glow(0,4.5,0,.13,0x9c69ff);
+  // Wall decorations from owned collection.
+  (S.room.decor||[]).forEach((i,n)=>{const x=-3.2+n*1.45;box(items[i][0],x,3.65,-4.24,.7,.55,.08,neon);});
+  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();resize();ready=true;
+  const canvas=renderer.domElement;
+  canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;downX=e.clientX;downY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;roomGroup.rotation.y+=dx*.009;camera.position.y=Math.max(3,Math.min(9,camera.position.y-dy*.018));camera.lookAt(0,1.8,0);});
+  canvas.addEventListener('pointerup',e=>{drag=false;if(Math.hypot(e.clientX-downX,e.clientY-downY)<8)pick(e);});
+  canvas.addEventListener('pointercancel',()=>drag=false);
+  function pick(e){const rect=canvas.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(objects,false)[0];if(hit){const a=hit.object.userData.action;if(a==='pc')roompc();else if(a==='bed')roombed();else if(a==='wardrobe')roomwardrobe();else if(a==='window')roomwindow();}}
+  function animate(){raf=requestAnimationFrame(animate);renderer.render(scene,camera);}animate();
+ }
+ function resize(){if(!renderer)return;const host=document.getElementById('bn3d-viewport');if(!host)return;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ function destroy(){if(raf)cancelAnimationFrame(raf);if(renderer){renderer.dispose();renderer.domElement.remove();}ready=false;}
  function room(){
   const own=S.room.decor||[];
-  const store=items.map((x,i)=>'<span class="bn-item">'+x[1]+' '+x[0]+' '+x[2]+'₿ '+(own.includes(i)?'<b>✔</b>':'<button data-a="roomdecor" data-v="'+i+'">Beli</button>')+'</span>').join('');
-  const placed=own.map(i=>'<span class="bn-item">'+items[i][1]+' '+items[i][0]+' ✔ Terpasang</span>').join('');
-  return '<h3>🛏️ MY ROOM — KAMAR 3D</h3><div class="card"><b>Kamar pribadimu di BLACKNODE.</b><p>Geser layar ke kiri atau kanan untuk memutar sudut pandang. Tekan objek untuk berinteraksi.</p><div class="tiles"><div class="tile"><b>'+S.money+'₿</b>Saldo</div><div class="tile"><b>'+outfits[S.room.outfit%4]+'</b>Outfit</div><div class="tile"><b>'+own.length+'/5</b>Dekorasi</div></div></div><div class="bn3d-viewport" id="bn3d-viewport"><div class="bn3d-world" id="bn3d-world" style="--yaw:'+S.room.yaw+'deg"><div class="bn3d-wall"><div class="bn-neon">MY ROOM</div><div class="bn-window" style="background:'+(S.room.cityView?'linear-gradient(#080d28 0 35%,#4b2a83 36%,#087d80 100%)':'linear-gradient(#160d36 0 45%,#155e68 46%,#101d30)')+'"></div><div class="bn-shelf"></div><div class="bn-wall-decor">'+own.map(i=>items[i][1]).join(' ')+'</div></div><div class="bn3d-floor"></div><div class="bn3d-side bn3d-left"></div><div class="bn3d-side bn3d-right"></div><div class="bn-bed"></div><div class="bn-desk"></div><div class="bn-monitor"></div><div class="bn-wardrobe"></div><div class="bn-chair"></div><div class="bn-pctower"></div><div class="bn-rug"></div><div class="bn-lightstrip"></div></div><button class="bn-hot bn-pc" data-a="roompc">🖥️ PC</button><button class="bn-hot bn-bedbtn" data-a="roombed">🛏️ Istirahat</button><button class="bn-hot bn-wardbtn" data-a="roomwardrobe">👕 Lemari</button><button class="bn-hot bn-winbtn" data-a="roomwindow">🌃 Jendela</button><div class="bn-hint">↔ GESER UNTUK MELIHAT SEKITAR</div></div><div class="row" style="margin:10px 0"><button data-a="roompc">🖥️ Buka PC</button><button data-a="roombed">Istirahat</button><button data-a="roomwardrobe">Ganti outfit</button><button data-a="roomwindow">'+(S.room.cityView?'Tutup jendela':'Lihat kota')+'</button></div><h3>🪴 DEKORASI KAMAR</h3><div class="card"><b>Terpasang</b><p>'+(placed||'Belum ada dekorasi tambahan.')+'</p></div><div class="card"><b>Neon Room Store</b><p>Gunakan saldo BN untuk membeli dekorasi. Save tersimpan di perangkat.</p>'+store+'</div><div class="card m">PC membuka Terminal · istirahat memajukan hari game dan menurunkan TRACE · lemari mengganti outfit.</div>';
+  const store=items.map((x,i)=>'<span class="bn3d-store">'+x[1]+' '+x[0]+' '+x[2]+'₿ '+(own.includes(i)?'<b>✔</b>':'<button data-a="roomdecor" data-v="'+i+'">Beli</button>')+'</span>').join('');
+  const placed=own.map(i=>'<span class="bn3d-store">'+items[i][1]+' '+items[i][0]+' ✔ Terpasang</span>').join('');
+  setTimeout(()=>{if(!window.THREE){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';s.onload=()=>{try{buildRoom()}catch(e){const h=document.getElementById('bn3d-viewport');if(h)h.innerHTML='<div class="bn3d-hud">WebGL tidak tersedia di perangkat ini.</div>'}};s.onerror=()=>{const h=document.getElementById('bn3d-viewport');if(h)h.innerHTML='<div class="bn3d-hud">Gagal memuat engine 3D. Periksa koneksi internet.</div>'};document.head.appendChild(s)}else if(!ready){try{buildRoom()}catch(e){console.error(e)}}},60);
+  return '<h3>🛏️ MY ROOM — FULL 3D ROOM</h3><div class="card"><b>Satu kamar utuh, dibangun dari objek 3D.</b><p>Geser layar untuk memutar pandangan dan melihat seluruh sisi kamar. Ketuk PC, kasur, lemari, atau jendela untuk berinteraksi.</p><div class="tiles"><div class="tile"><b>'+S.money+'₿</b>Saldo</div><div class="tile"><b>'+outfits[S.room.outfit%4]+'</b>Outfit</div><div class="tile"><b>'+own.length+'/5</b>Dekorasi</div></div></div><div class="bn3d-viewport" id="bn3d-viewport"><div class="bn3d-hud">BLACKNODE • 3D ROOM / DRAG TO LOOK</div><div class="bn3d-actions"><button data-a="roompc">🖥️ PC</button><button data-a="roombed">🛏️ Istirahat</button><button data-a="roomwardrobe">👕 Lemari</button><button data-a="roomwindow">🌃 Jendela</button></div></div><div class="row" style="margin:10px 0"><button data-a="roompc">Buka PC</button><button data-a="roombed">Istirahat</button><button data-a="roomwardrobe">Ganti outfit</button><button data-a="roomwindow">'+(S.room.cityView?'Tutup jendela':'Lihat kota')+'</button></div><h3>🪴 DEKORASI KAMAR</h3><div class="card"><b>Terpasang</b><p>'+(placed||'Belum ada dekorasi tambahan.')+'</p></div><div class="card"><b>Neon Room Store</b><p>Beli dekorasi untuk mengubah tampilan ruangan.</p>'+store+'</div><div class="card m">Seluruh furnitur dan struktur kamar dirender sebagai geometri 3D real-time. Perlu koneksi internet saat pertama memuat engine 3D.</div>';
  }
- RN.room=room;
- NAV.unshift(['room','🛏️','My Room']);
- Object.assign(AC,{
-  roompc:()=>{go('term');toast('PC aktif — Terminal siap digunakan')},
-  roombed:()=>{S.day=(S.day||1)+1;S.sus=Math.max(0,(S.sus||0)-10);save();toast('Istirahat selesai. Hari bertambah, TRACE berkurang 10%.');go('room')},
-  roomwardrobe:()=>{S.room.outfit=(S.room.outfit+1)%outfits.length;save();toast('Outfit: '+outfits[S.room.outfit]);go('room')},
-  roomwindow:()=>{S.room.cityView=!S.room.cityView;save();toast(S.room.cityView?'Jendela menampilkan Cyber City':'Jendela ditutup');go('room')},
-  roomdecor:v=>{const i=+v,x=items[i];if(!x||S.room.decor.includes(i))return;if(S.money<x[2])return toast('Saldo BN tidak cukup');S.money-=x[2];S.room.decor.push(i);save();toast(x[0]+' dibeli dan dipasang');go('room')}
- });
- let drag=false,dx=0,yaw=0;
- document.addEventListener('pointerdown',e=>{if(!e.target.closest('#bn3d-viewport')||e.target.closest('button'))return;drag=true;dx=e.clientX;yaw=S.room.yaw||-18;});
- document.addEventListener('pointermove',e=>{if(!drag)return;S.room.yaw=Math.max(-75,Math.min(75,yaw+(e.clientX-dx)*.45));const w=document.getElementById('bn3d-world');if(w)w.style.setProperty('--yaw',S.room.yaw+'deg');});
- document.addEventListener('pointerup',()=>{if(drag){drag=false;save();}});
- document.addEventListener('pointercancel',()=>{if(drag){drag=false;save();}});
- go('dash');
+ function roompc(){destroy();go('term');toast('PC aktif — Terminal siap digunakan')}
+ function roombed(){S.day=(S.day||1)+1;S.sus=Math.max(0,(S.sus||0)-10);save();toast('Istirahat selesai. Hari bertambah, TRACE berkurang 10%.');go('room')}
+ function roomwardrobe(){S.room.outfit=(S.room.outfit+1)%outfits.length;save();toast('Outfit: '+outfits[S.room.outfit]);go('room')}
+ function roomwindow(){S.room.cityView=!S.room.cityView;save();toast(S.room.cityView?'Pemandangan kota dipilih':'Pemandangan malam dipilih');go('room')}
+ function roomdecor(v){const i=+v,x=items[i];if(!x||S.room.decor.includes(i))return;if(S.money<x[2])return toast('Saldo BN tidak cukup');S.money-=x[2];S.room.decor.push(i);save();destroy();toast(x[0]+' dibeli dan dipasang');go('room')}
+ RN.room=room;NAV.unshift(['room','🛏️','My Room']);
+ Object.assign(AC,{roompc,roombed,roomwardrobe,roomwindow,roomdecor});
+ window.addEventListener('resize',resize);
+ const goOld=go;
 })();
 </script>
 </body></html>
