@@ -53,6 +53,7 @@ exports.claimDeveloper = onCall(
       ...(user.customClaims || {}),
       developer: true
     });
+    await db.ref("players/" + uid).update({ developerVerified: true });
 
     return { ok: true, message: "Developer Verified berhasil diaktifkan. Silakan masuk ulang." };
   }
