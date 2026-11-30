@@ -86,10 +86,34 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}#core-co
   <button id="bug-scan" type="button">Jalankan Bug Scan</button>
   <div id="bug-results" class="tile" aria-live="polite">Scanner belum dijalankan.</div>
 </section>
-<section class="panel">
-  <h2>Economy Manager · Terkunci</h2>
-  <p class="warn">Penambahan saldo dan transfer antar-pemain belum diaktifkan.</p>
-  <p class="muted">Saldo game saat ini tersimpan di save lokal perangkat, bukan sebagai saldo server di profil Firebase. Mengubahnya dari panel tidak akan mengubah saldo pemain lain secara sah. Fitur ini baru aman setelah sistem saldo online dan validasi server dibuat.</p>
+<section class="panel" id="economy-manager">
+  <h2>Economy Manager · Server</h2>
+  <p class="muted">Semua perubahan saldo dikirim ke Supabase Edge Function. Browser tidak mengubah saldo secara langsung.</p>
+  <div class="grid">
+    <div class="tile"><b>Saldo Developer</b><span id="eco-balance" class="warn">Belum dimuat</span></div>
+    <div class="tile"><b>Koneksi Economy</b><span id="eco-status" class="warn">Belum diuji</span></div>
+  </div>
+  <button id="eco-refresh" type="button">Muat Saldo</button>
+  <hr style="border-color:#175238;margin:16px 0">
+  <h2>Tambah Saldo Pemain</h2>
+  <p class="muted">Aksi ini hanya tersedia untuk Developer terverifikasi dan tetap wajib divalidasi oleh backend.</p>
+  <label for="eco-add-pid">Player ID (PID)</label>
+  <input id="eco-add-pid" maxlength="24" autocomplete="off" placeholder="BN-XXXXXXXX" style="width:100%;padding:10px;border-radius:8px;background:#020805;color:var(--text);border:1px solid var(--line);margin:6px 0 10px">
+  <label for="eco-add-amount">Jumlah saldo</label>
+  <input id="eco-add-amount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 1000" style="width:100%;padding:10px;border-radius:8px;background:#020805;color:var(--text);border:1px solid var(--line);margin:6px 0 10px">
+  <button id="eco-add-submit" type="button">Tambah Saldo</button>
+  <hr style="border-color:#175238;margin:16px 0">
+  <h2>Kirim Saldo dari Wallet Developer</h2>
+  <label for="eco-send-pid">Player ID penerima</label>
+  <input id="eco-send-pid" maxlength="24" autocomplete="off" placeholder="BN-XXXXXXXX" style="width:100%;padding:10px;border-radius:8px;background:#020805;color:var(--text);border:1px solid var(--line);margin:6px 0 10px">
+  <label for="eco-send-amount">Jumlah transfer</label>
+  <input id="eco-send-amount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 500" style="width:100%;padding:10px;border-radius:8px;background:#020805;color:var(--text);border:1px solid var(--line);margin:6px 0 10px">
+  <button id="eco-send-submit" type="button">Kirim Saldo</button>
+  <hr style="border-color:#175238;margin:16px 0">
+  <h2>Riwayat Transaksi</h2>
+  <button id="eco-history" type="button">Muat Riwayat</button>
+  <div id="eco-history-list" class="tile" aria-live="polite" style="margin-top:10px">Belum dimuat.</div>
+  <p id="eco-message" class="muted" role="status" aria-live="polite">Menunggu tindakan.</p>
 </section>
 <section class="panel">
   <h2>Admin Activity Log</h2>
@@ -232,6 +256,97 @@ document.getElementById('bug-scan').addEventListener('click',async()=>{
  out.innerHTML='<b>Hasil: '+passed+' PASS · '+failed+' CHECK</b><br>'+lines.join('');
  adminLog('Bug Scan selesai: '+passed+' PASS, '+failed+' CHECK');
 });
+// Economy Manager: authenticated requests to the server-side Supabase Edge Function.
+const ECONOMY_ENDPOINT='https://nqbbzgxgvgjrdeqvjdtp.supabase.co/functions/v1/quick-api';
+const ECONOMY_API_KEY='sb_publishable_Q9C-pAZT3xaY4uwCTSridg_llrRqCGL';
+const ecoMessage=document.getElementById('eco-message');
+const ecoBalance=document.getElementById('eco-balance');
+const ecoStatus=document.getElementById('eco-status');
+function ecoSay(message,isError=false){
+  ecoMessage.textContent=message;
+  ecoMessage.className=isError?'bad':'muted';
+}
+async function economyRequest(action,extra={}){
+  const user=firebase.auth().currentUser;
+  if(!user)throw new Error('Sesi login Firebase tidak ditemukan. Login ulang.');
+  const token=await user.getIdToken(true);
+  const response=await fetch(ECONOMY_ENDPOINT,{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+token,
+      'apikey':ECONOMY_API_KEY
+    },
+    body:JSON.stringify({action,...extra})
+  });
+  let data={};
+  try{data=await response.json();}catch(e){}
+  if(!response.ok||data.success===false){
+    throw new Error(data.error||('Server menolak permintaan (HTTP '+response.status+').'));
+  }
+  return data;
+}
+function validEconomyPid(value){
+  return /^BN-[A-Z0-9]{8}$/.test(String(value||'').trim().toUpperCase());
+}
+async function loadEconomyBalance(){
+  ecoStatus.textContent='MENGHUBUNGI SERVER…';
+  try{
+    const data=await economyRequest('balance');
+    ecoBalance.textContent=Number(data.balance).toLocaleString('id-ID');
+    ecoStatus.textContent='TERHUBUNG';
+    ecoStatus.className='good';
+    ecoSay('Saldo berhasil dimuat dari server.');
+    adminLog('Economy: saldo Developer dimuat');
+  }catch(e){
+    ecoStatus.textContent='GAGAL';
+    ecoStatus.className='bad';
+    ecoSay('Gagal memuat saldo: '+e.message,true);
+  }
+}
+document.getElementById('eco-refresh').addEventListener('click',loadEconomyBalance);
+document.getElementById('eco-add-submit').addEventListener('click',async()=>{
+  const pid=document.getElementById('eco-add-pid').value.trim().toUpperCase();
+  const amount=Number(document.getElementById('eco-add-amount').value);
+  if(!validEconomyPid(pid)){ecoSay('Format PID harus BN-XXXXXXXX.',true);return;}
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){ecoSay('Jumlah harus bilangan bulat antara 1 dan 1.000.000.000.',true);return;}
+  if(!confirm('Tambahkan '+amount.toLocaleString('id-ID')+' saldo ke '+pid+'?'))return;
+  const button=document.getElementById('eco-add-submit');button.disabled=true;ecoSay('Memproses penambahan saldo…');
+  try{
+    const data=await economyRequest('admin_add',{receiver_pid:pid,amount});
+    ecoSay('Berhasil. Transaksi: '+JSON.stringify(data.transaction||data));
+    adminLog('Economy: admin_add ke '+pid+' sejumlah '+amount);
+    await loadEconomyBalance();
+  }catch(e){ecoSay('Penambahan saldo gagal: '+e.message,true);}
+  finally{button.disabled=false;}
+});
+document.getElementById('eco-send-submit').addEventListener('click',async()=>{
+  const pid=document.getElementById('eco-send-pid').value.trim().toUpperCase();
+  const amount=Number(document.getElementById('eco-send-amount').value);
+  if(!validEconomyPid(pid)){ecoSay('Format PID harus BN-XXXXXXXX.',true);return;}
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){ecoSay('Jumlah harus bilangan bulat antara 1 dan 1.000.000.000.',true);return;}
+  if(!confirm('Kirim '+amount.toLocaleString('id-ID')+' saldo ke '+pid+' dari wallet Developer?'))return;
+  const button=document.getElementById('eco-send-submit');button.disabled=true;ecoSay('Memproses transfer…');
+  try{
+    const data=await economyRequest('transfer',{receiver_pid:pid,amount});
+    ecoSay('Transfer berhasil. Transaksi: '+JSON.stringify(data.transaction||data));
+    adminLog('Economy: transfer ke '+pid+' sejumlah '+amount);
+    await loadEconomyBalance();
+  }catch(e){ecoSay('Transfer gagal: '+e.message,true);}
+  finally{button.disabled=false;}
+});
+document.getElementById('eco-history').addEventListener('click',async()=>{
+  const box=document.getElementById('eco-history-list');box.textContent='Memuat riwayat…';
+  try{
+    const data=await economyRequest('history');
+    const rows=Array.isArray(data.transactions)?data.transactions:[];
+    if(!rows.length){box.textContent='Belum ada transaksi.';return;}
+    const esc=v=>String(v??'-').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    box.innerHTML=rows.map(t=>'<div style="padding:7px 0;border-bottom:1px solid #175238"><b>'+esc(t.kind||'TRANSAKSI')+'</b> · '+esc(Number(t.amount).toLocaleString('id-ID'))+'<br><small class="muted">'+esc(t.created_at)+'<br>Pengirim: '+esc(t.sender_uid)+'<br>Penerima: '+esc(t.receiver_uid)+'</small></div>').join('');
+    adminLog('Economy: riwayat transaksi dimuat ('+rows.length+')');
+  }catch(e){box.textContent='Gagal memuat riwayat: '+e.message;ecoSay('Riwayat gagal dimuat: '+e.message,true);}
+});
+
 // Developer utilities: diagnostics are read-only; notes remain local to this browser.
 const notesEl=document.getElementById('dev-notes');
 const notesStatus=document.getElementById('notes-status');
