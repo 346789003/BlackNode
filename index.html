@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BLACKNODE</title>
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#00ff9c"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./logo.svg" type="image/svg+xml"><title>BLACKNODE</title>
 <style>
 :root{--g:#00ff9c;--b:#000;--p:#ff2bd6;--r:#ff4d4d;--y:#ffd84d;--l:#0a2a1b;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--b);color:var(--g);font:13px/1.4 "Courier New",monospace}
@@ -933,4 +933,4 @@ document.body.classList.toggle('sl',!!S.sl);seed();boot();go('dash');setInterval
  const goOld=go;
 })();
 </script>
-</body></html>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script></body></html>
