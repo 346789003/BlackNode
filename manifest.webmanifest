@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "BlackNode",
+  "short_name": "BlackNode",
+  "description": "Simulator terminal interaktif BlackNode oleh CC DEVELOPER.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050d09",
+  "theme_color": "#00ff9c",
+  "icons": [
+    {"src":"logo.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
