@@ -3,7 +3,9 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "android-wrapper/**"
+      - "app/**"
+      - "settings.gradle"
+      - "build.gradle"
       - ".github/workflows/build-apk.yml"
 jobs:
   build:
